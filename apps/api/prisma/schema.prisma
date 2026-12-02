@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum CabinTier {
+  ORBITAL
+  HORIZON
+  ZENITH
+}
+
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+model Reservation {
+  id              String            @id @default(cuid())
+  referenceCode   String            @unique @map("reference_code")
+  missionDate     String            @map("mission_date")
+  cabinTier       CabinTier         @map("cabin_tier")
+  guestCount      Int               @default(1) @map("guest_count")
+  firstName       String            @map("first_name")
+  lastName        String            @map("last_name")
+  email           String
+  phone           String
+  country         String
+  specialRequests String?           @map("special_requests")
+  totalPriceUsd   Int               @map("total_price_usd")
+  status          ReservationStatus @default(PENDING)
+  createdAt       DateTime          @default(now()) @map("created_at")
+  updatedAt       DateTime          @updatedAt @map("updated_at")
+
+  @@index([email])
+  @@index([missionDate])
+  @@index([status])
+  @@index([createdAt])
+  @@map("reservations")
+}
