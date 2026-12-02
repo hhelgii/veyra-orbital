@@ -50,7 +50,7 @@ Run all commands from the repository root:
 | --- | --- |
 | `npm run dev` | Build `@veyra/shared` and start API + Web dev servers concurrently |
 | `npm run dev:web` | Start only the Vite frontend dev server |
-| `npm run dev:api` | Start only the Express API dev server (`tsx watch`) |
+| `npm run dev:api` | Start only the Express API dev server (`node --watch` with the `tsx` loader) |
 | `npm run build` | Build `@veyra/shared`, `@veyra/api`, and `@veyra/web` |
 | `npm run build:shared` | Build `@veyra/shared` (run after editing shared schemas/types) |
 | `npm run typecheck` | Run TypeScript type checking across all workspaces |
