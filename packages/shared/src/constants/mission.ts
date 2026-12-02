@@ -11,6 +11,11 @@ export type ReservationStatus = (typeof RESERVATION_STATUSES)[number];
 export interface CabinTierMeta {
   id: CabinTier;
   name: string;
+  /**
+   * Price PER GUEST in whole US dollars. A reservation's total is
+   * basePriceUsd × guestCount: always compute it with
+   * calculateReservationTotalUsd() so UI and API never diverge.
+   */
   basePriceUsd: number;
   maxGuests: number;
 }
@@ -39,6 +44,23 @@ export const CABIN_TIER_CATALOG: Record<CabinTier, CabinTierMeta> = {
     maxGuests: 4,
   },
 };
+
+/**
+ * The single pricing rule: total = basePriceUsd (per guest) × guestCount.
+ * Used by the reservation UI (estimate) and the API (authoritative total).
+ *
+ * Throws RangeError if guestCount is not an integer between 1 and the tier's
+ * maxGuests, so an invalid combination can never be priced.
+ */
+export function calculateReservationTotalUsd(cabinTier: CabinTier, guestCount: number): number {
+  const tier = CABIN_TIER_CATALOG[cabinTier];
+  if (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > tier.maxGuests) {
+    throw new RangeError(
+      `${tier.name} accepts 1–${tier.maxGuests} guests; received ${guestCount}.`,
+    );
+  }
+  return tier.basePriceUsd * guestCount;
+}
 
 /**
  * Planned 2031 launch windows (ISO YYYY-MM-DD).
