@@ -1,13 +1,172 @@
 @import "tailwindcss";
+@import "./fonts.css";
 
 /*
- * Global base styles & design token foundation.
- * Final typography, color palette, and motion tokens will be defined
- * during Phase 2 (Design Direction & Design System).
+ * VEYRA ORBITAL — "Instrument & Horizon" design system.
+ *
+ * Every visual token lives here. Components consume them through Tailwind
+ * utilities (bg-hull, text-titanium, text-display-lg, ease-out-quint, ...) or
+ * var(--token) — never through hand-typed hex values.
+ *
+ * TEXT CONTRAST (WCAG 2.x relative luminance, measured, see the Phase 2 report):
+ *
+ *   token       void   hull   module  bay    allowed on
+ *   ivory       16.36  15.68  14.71   13.41  all surfaces
+ *   titanium     8.57   8.21   7.70    7.02  all surfaces
+ *   graphite     5.37   5.15   4.83    4.40  void, hull, module (NOT bay)
+ *   solar       10.14   9.72   9.12    8.31  all surfaces (accent text, focus ring)
+ *   atmosphere   8.11   7.78   7.30    6.65  all surfaces (telemetry only, never CTAs)
+ *   success      9.71   9.31   8.73    7.96  all surfaces
+ *   danger       7.76   7.44   6.98    6.36  all surfaces
+ *   void on solar 10.14, void on solar-bright 12.02  (primary button)
  */
+
+@theme {
+  /* Reset Tailwind's default palettes, type scale, fonts and radii so only
+     the tokens below exist. */
+  --color-*: initial;
+  --text-*: initial;
+  --font-*: initial;
+  --radius-*: initial;
+
+  /* ---------------------------------------------------------------- Color */
+  /* Surfaces, darkest → most raised */
+  --color-void: #06070a;
+  --color-hull: #0c0e12;
+  --color-module: #13161c;
+  --color-bay: #1b1f27;
+
+  /* Text */
+  --color-ivory: #ece7de;
+  --color-titanium: #a7a9ae;
+  --color-graphite: #80848c;
+
+  /* Accent: the single warm sunrise. CTAs, active states, key numerals, focus. */
+  --color-solar: #d8b27a;
+  --color-solar-bright: #e4c394;
+  --color-solar-soft: color-mix(in oklab, var(--color-solar) 12%, transparent);
+
+  /* Cool telemetry / Earth-limb detail. Never used for CTAs. */
+  --color-atmosphere: #8ea7c2;
+
+  /* Form states (muted, AA on every surface) */
+  --color-success: #8fbf9f;
+  --color-danger: #e08a7a;
+
+  /* Hairlines derived from ivory (decorative; not used as input boundaries) */
+  --color-line: color-mix(in oklab, var(--color-ivory) 8%, transparent);
+  --color-line-strong: color-mix(in oklab, var(--color-ivory) 16%, transparent);
+
+  /* ----------------------------------------------------------- Typography */
+  --font-display: 'Instrument Serif', 'Iowan Old Style', 'Times New Roman', serif;
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system,
+    'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', Menlo,
+    Consolas, monospace;
+
+  /* Fluid scale: min at 375px viewport, max at 1920px. The rem term keeps
+     sizes responsive to browser zoom / user font size. */
+  --text-display-xl: clamp(3.25rem, 1.976rem + 5.437vw, 8.5rem);
+  --text-display-xl--line-height: 0.95;
+  --text-display-xl--letter-spacing: -0.025em;
+
+  --text-display-lg: clamp(2.5rem, 1.651rem + 3.625vw, 6rem);
+  --text-display-lg--line-height: 1;
+  --text-display-lg--letter-spacing: -0.02em;
+
+  --text-display-md: clamp(2rem, 1.515rem + 2.071vw, 4rem);
+  --text-display-md--line-height: 1.05;
+  --text-display-md--letter-spacing: -0.015em;
+
+  --text-title: clamp(1.375rem, 1.223rem + 0.647vw, 2rem);
+  --text-title--line-height: 1.2;
+  --text-title--letter-spacing: -0.01em;
+
+  --text-body-lg: clamp(1.0625rem, 1.017rem + 0.194vw, 1.25rem);
+  --text-body-lg--line-height: 1.6;
+
+  --text-body: 1rem;
+  --text-body--line-height: 1.65;
+
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1.4;
+
+  --text-micro: 0.6875rem;
+  --text-micro--line-height: 1.4;
+
+  --tracking-eyebrow: 0.2em;
+  --tracking-wordmark: 0.32em;
+
+  /* -------------------------------------------------------------- Spacing */
+  /* Tailwind's 4px base (--spacing) is kept for component spacing. */
+  --spacing-section: clamp(6rem, 4.544rem + 6.214vw, 12rem);
+  --spacing-gutter: clamp(1.25rem, 0.825rem + 1.812vw, 3rem);
+
+  /* Layout widths: max-w-site / max-w-wide / max-w-copy / max-w-lede */
+  --container-site: 88rem;
+  --container-wide: 120rem;
+  --container-copy: 44rem;
+  --container-lede: 34rem;
+
+  /* ---------------------------------------------------- Radius & elevation */
+  --radius-sharp: 2px;
+  --radius-pill: 999px;
+
+  /* Elevation = lighter surface + hairline. One optional inner highlight. */
+  --shadow-raised: inset 0 1px 0 0
+    color-mix(in oklab, var(--color-ivory) 6%, transparent);
+
+  /* --------------------------------------------------------------- Motion */
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-cinematic: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Durations are used through var() (duration-(--duration-ui)); `static`
+   guarantees they are always emitted, including for JS-driven animation. */
+@theme static {
+  --duration-interaction: 160ms;
+  --duration-ui: 400ms;
+  --duration-reveal: 800ms;
+  --duration-cinematic: 1400ms;
+}
+
 @layer base {
   html {
+    color-scheme: dark;
     scroll-behavior: smooth;
+    /* Keep anchored sections clear of the fixed navigation bar. */
+    scroll-padding-top: calc(var(--spacing) * 24);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    /* `clip` (not `hidden`) so position: sticky keeps working. */
+    overflow-x: clip;
+    background-color: var(--color-void);
+    color: var(--color-ivory);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--color-solar) 35%, transparent);
+    color: var(--color-ivory);
+  }
+
+  /* Default focus indicator for every interactive element. Solar is ≥8:1
+     against every surface, well above the 3:1 non-text minimum. */
+  :focus-visible {
+    outline: 2px solid var(--color-solar);
+    outline-offset: 3px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -21,6 +180,7 @@
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
   }
 }
