@@ -1,7 +1,9 @@
-import { DesignSpecimen } from '@/app/DesignSpecimen';
+import { LandingPage } from '@/features/landing/LandingPage';
+import { ReservationPlaceholder } from '@/features/reservation/ReservationPlaceholder';
+import { RESERVE_PATH } from '@/features/reservation/reserve-link';
 
-// TEMPORARY (Phase 2): render the design-system specimen.
-// Phase 3 replaces this with the landing page and deletes DesignSpecimen.tsx.
 export function App() {
-  return <DesignSpecimen />;
+  // Minimal path switch; Phase 6 replaces it (and the placeholder) with the real flow.
+  const path = window.location.pathname.replace(/\/+$/, '');
+  return path === RESERVE_PATH ? <ReservationPlaceholder /> : <LandingPage />;
 }
