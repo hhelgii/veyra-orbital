@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite';
@@ -64,8 +65,42 @@ function fontPreload(fileNames: string[]): Plugin {
   };
 }
 
+/** Landing entry budget, gzip bytes. ~82 kB today; react-dom alone is ~60 kB. */
+const ENTRY_GZIP_BUDGET = 100_000;
+/** Packages that must stay in their lazy chunks, never in the landing entry. */
+const LAZY_ONLY_PACKAGES = ['zod', 'motion', 'framer-motion'];
+
+/**
+ * Fails the build if the entry chunk outgrows its budget or pulls in a
+ * package that belongs in a lazy chunk (Zod → reservation flow, Motion →
+ * journey sequence). Guards the code-splitting that keeps first load light.
+ */
+function entryBudget(): Plugin {
+  return {
+    name: 'veyra:entry-budget',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      for (const chunk of Object.values(bundle)) {
+        if (chunk.type !== 'chunk' || !chunk.isEntry) continue;
+
+        const leaked = LAZY_ONLY_PACKAGES.filter((name) =>
+          chunk.moduleIds.some((id) => id.replaceAll('\\', '/').includes(`/node_modules/${name}/`)),
+        );
+        if (leaked.length > 0) {
+          this.error(`Entry chunk ${chunk.fileName} includes ${leaked.join(', ')}; it must stay lazy-loaded.`);
+        }
+
+        const gzipBytes = gzipSync(chunk.code).length;
+        if (gzipBytes > ENTRY_GZIP_BUDGET) {
+          this.error(`Entry chunk ${chunk.fileName} is ${gzipBytes} B gzip, over the ${ENTRY_GZIP_BUDGET} B budget.`);
+        }
+      }
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), fontPreload(PRELOADED_FONTS)],
+  plugins: [react(), tailwindcss(), fontPreload(PRELOADED_FONTS), entryBudget()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),

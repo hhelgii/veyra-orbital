@@ -1,10 +1,13 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useRef } from 'react';
 import { Container } from '@/components/Container';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { SectionHeading } from '@/components/SectionHeading';
+import { useDeferredMount } from '@/hooks/use-deferred-mount';
 import { JOURNEY_CHAPTERS } from './journey-content';
 
-// Motion (~45 kB gzip) lives only in this chunk, off the hero's critical path.
+// Motion (~45 kB gzip) lives only in this chunk. It is requested only when the
+// section nears the viewport or the page is idle after load (useDeferredMount),
+// so it never competes with the hero's critical requests.
 const JourneySequence = lazy(() => import('./JourneySequence'));
 
 /** Plain-text chapters, used if the animated sequence fails to load or render. */
@@ -30,9 +33,15 @@ function JourneyTextOnly() {
 /**
  * Launch → Orbit → Station → Return. The section shell and heading render
  * immediately (so #journey and the page outline exist at once); the
- * animated sequence streams in as a separate chunk.
+ * animated sequence streams in as a separate, deferred chunk.
  */
 export function Journey() {
+  // Observe where the sequence will appear (below the heading), not the whole
+  // section, whose top sits right under the hero on first load.
+  const slotRef = useRef<HTMLDivElement>(null);
+  const mountSequence = useDeferredMount(slotRef, { rootMargin: '25% 0px' });
+  const placeholder = <div ref={slotRef} className="min-h-svh" aria-hidden="true" />;
+
   return (
     <section id="journey" aria-labelledby="journey-title" className="border-t border-line pt-section pb-section">
       <Container>
@@ -43,11 +52,15 @@ export function Journey() {
           lede="Launch, orbit, seven days aboard, and the long bright fall home."
         />
       </Container>
-      <ErrorBoundary fallback={<JourneyTextOnly />}>
-        <Suspense fallback={<div className="min-h-svh" aria-hidden="true" />}>
-          <JourneySequence />
-        </Suspense>
-      </ErrorBoundary>
+      {mountSequence ? (
+        <ErrorBoundary fallback={<JourneyTextOnly />}>
+          <Suspense fallback={placeholder}>
+            <JourneySequence />
+          </Suspense>
+        </ErrorBoundary>
+      ) : (
+        placeholder
+      )}
     </section>
   );
 }
