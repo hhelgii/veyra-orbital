@@ -14,11 +14,14 @@
  *   ivory       16.36  15.68  14.71   13.41  all surfaces
  *   titanium     8.57   8.21   7.70    7.02  all surfaces
  *   graphite     5.37   5.15   4.83    4.40  void, hull, module (NOT bay)
- *   solar       10.14   9.72   9.12    8.31  all surfaces (accent text, focus ring)
- *   atmosphere   8.11   7.78   7.30    6.65  all surfaces (telemetry only, never CTAs)
+ *   solar       10.90  10.45   9.80    8.93  all surfaces (accent text, focus ring)
+ *   atmosphere   6.20   5.94   5.57    5.08  all surfaces (telemetry only, never CTAs)
+ *   nebula       4.09   3.92   3.68    3.35  NEVER text: decorative glow / selection only
  *   success      9.71   9.31   8.73    7.96  all surfaces
  *   danger       7.76   7.44   6.98    6.36  all surfaces
- *   void on solar 10.14, void on solar-bright 12.02  (primary button)
+ *   void on solar 10.90, void on solar-bright 12.65  (primary button)
+ *
+ * Accents are pale versions of the hero eclipse orb (orange, indigo, violet).
  */
 
 @theme {
@@ -42,12 +45,15 @@
   --color-graphite: #80848c;
 
   /* Accent: the single warm sunrise. CTAs, active states, key numerals, focus. */
-  --color-solar: #d8b27a;
-  --color-solar-bright: #e4c394;
+  --color-solar: #f2b357;
+  --color-solar-bright: #f6c57b;
   --color-solar-soft: color-mix(in oklab, var(--color-solar) 12%, transparent);
 
   /* Cool telemetry / Earth-limb detail. Never used for CTAs. */
-  --color-atmosphere: #8ea7c2;
+  --color-atmosphere: #8083f3;
+
+  /* Soft violet from the eclipse orb. Decorative only (fails text contrast). */
+  --color-nebula: #9149e3;
 
   /* Form states (muted, AA on every surface) */
   --color-success: #8fbf9f;
@@ -185,7 +191,7 @@
   }
 
   ::selection {
-    background-color: color-mix(in oklab, var(--color-solar) 35%, transparent);
+    background-color: color-mix(in oklab, var(--color-nebula) 45%, transparent);
     color: var(--color-ivory);
   }
 
@@ -250,6 +256,7 @@
   box-shadow:
     0 0 0 1px color-mix(in oklab, var(--color-atmosphere) 30%, transparent),
     0 -1rem 5rem -0.5rem color-mix(in oklab, var(--color-atmosphere) 20%, transparent),
+    0 -3rem 9rem -2rem color-mix(in oklab, var(--color-nebula) 18%, transparent),
     inset 0 1.25rem 3rem -1.5rem color-mix(in oklab, var(--color-atmosphere) 30%, transparent);
 }
 
