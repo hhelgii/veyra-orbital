@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/Button';
 import { Container } from '@/components/Container';
+import { apiClient } from '@/lib/api-client';
 import { FIELD_ORDER, STEPS, fieldId, type DraftField, type FieldErrors } from './reservation-model';
 import { parseTierParam } from './reserve-link';
 import { ReservationSummary } from './ReservationSummary';
@@ -23,6 +24,15 @@ export default function ReservationPage() {
   const flow = useReservationFlow(initialTier);
   const { step, submission } = flow;
   const reserved = submission.status === 'success';
+
+  // Free API hosting sleeps when idle and takes ~30–50 s to wake. Ping it as
+  // soon as the flow opens so it is awake by the time the form is submitted.
+  // Best effort: a failure here changes nothing, and submit reports its own.
+  useEffect(() => {
+    const controller = new AbortController();
+    apiClient.getHealth(controller.signal).catch(() => undefined);
+    return () => controller.abort();
+  }, []);
 
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [focusField, setFocusField] = useState<DraftField | null>(null);
