@@ -26,16 +26,16 @@ export default function ReservationPage() {
 
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [focusField, setFocusField] = useState<DraftField | null>(null);
-  const isFirstRender = useRef(true);
+  const shownStep = useRef(step);
 
   // A new step: bring its heading into view and focus, so keyboard and screen
-  // reader users start at the top of it. Skipped on first load.
+  // reader users start at the top of it. Not on first load (Tab must start at
+  // the skip link). Compares steps rather than counting renders, so StrictMode's
+  // double-run of effects can't steal focus either.
   useEffect(() => {
     document.title = `${STEPS[step].label} · Reserve · VEYRA ORBITAL`;
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      return;
-    }
+    if (shownStep.current === step) return;
+    shownStep.current = step;
     headingRef.current?.focus({ preventScroll: true });
     headingRef.current?.scrollIntoView({ block: 'center' });
   }, [step]);

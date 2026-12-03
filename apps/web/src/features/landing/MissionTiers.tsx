@@ -58,7 +58,7 @@ export function MissionTiers() {
                   <h3 id={titleId} className="mt-6 font-display text-display-md text-ivory">
                     {tier.name}
                   </h3>
-                  <p className="mt-4 max-w-[34ch] text-body text-pretty text-titanium">
+                  <p className="mt-4 max-w-[34ch] text-body text-pretty text-titanium lg:min-h-[3lh]">
                     {copy.tagline}
                   </p>
 
