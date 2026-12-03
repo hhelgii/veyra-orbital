@@ -6,6 +6,7 @@ import { Journey } from './journey/Journey';
 import { MissionTiers } from './MissionTiers';
 import { LANDING_NAV_LINKS } from './nav-links';
 import { SiteFooter } from './SiteFooter';
+import { Station } from './station/Station';
 
 export function LandingPage() {
   return (
@@ -17,6 +18,7 @@ export function LandingPage() {
       <main id="main" tabIndex={-1} className="outline-none">
         <Hero />
         <Journey />
+        <Station />
         <MissionTiers />
         <Faq />
       </main>
