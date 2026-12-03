@@ -1,0 +1,74 @@
+# Render Blueprint: the VEYRA ORBITAL API and frontend in one place.
+# Create it from the Render dashboard: New → Blueprint → this repository.
+# PostgreSQL is external (Neon); Render prompts once for DATABASE_URL.
+#
+# The two public URLs below follow from the service names. If Render has to
+# add a suffix because a name is taken, update CORS_ORIGIN and
+# VITE_API_BASE_URL to the real URLs and redeploy both services.
+
+services:
+  # ── API: Express + Prisma ─────────────────────────────────────────────────
+  - type: web
+    name: veyra-orbital-api
+    runtime: node
+    plan: free
+    region: frankfurt # same region as the Neon database (eu-central-1)
+    # Dev dependencies are needed to build (TypeScript) and to migrate (Prisma CLI).
+    buildCommand: >-
+      npm ci --include=dev &&
+      npm run build:shared &&
+      npm run db:generate &&
+      npm run build --workspace=@veyra/api
+    # preDeployCommand is paid-only, so pending migrations run at start-up.
+    # `migrate deploy` only applies committed migrations and is a no-op when
+    # the database is current.
+    startCommand: npm run start:prod --workspace=@veyra/api
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false # Neon direct connection string (no -pooler), entered on creation
+      - key: CORS_ORIGIN
+        value: https://veyra-orbital.onrender.com
+      - key: TRUST_PROXY
+        value: "1" # Render's load balancer: rate limiting keys on the visitor IP
+
+  # ── Frontend: static Vite build ───────────────────────────────────────────
+  - type: web
+    name: veyra-orbital
+    runtime: static
+    buildCommand: >-
+      npm ci --include=dev &&
+      npm run build:shared &&
+      npm run build --workspace=@veyra/web
+    staticPublishPath: apps/web/dist
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: VITE_API_BASE_URL
+        value: https://veyra-orbital-api.onrender.com
+    routes:
+      # SPA fallback for client routes such as /reserve. Render skips rules
+      # for paths that match a real file (assets, robots.txt, favicon).
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable # hashed file names
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://veyra-orbital-api.onrender.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"

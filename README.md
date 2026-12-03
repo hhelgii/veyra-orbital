@@ -34,13 +34,39 @@ Full-stack web platform for **VEYRA ORBITAL**, a fictional private space tourism
    npm run db:generate
    ```
 
-4. **Start both frontend and backend in development mode:**
+4. **Apply the database migrations** (needs `DATABASE_URL`; for Neon use the direct, non-pooled connection string):
+   ```bash
+   npm run db:migrate
+   ```
+
+5. **Start both frontend and backend in development mode:**
    ```bash
    npm run dev
    ```
    - Frontend: `http://localhost:5173`
    - Backend API: `http://localhost:4000`
    - Health check: `http://localhost:4000/api/health` (also proxied via `http://localhost:5173/api/health`)
+
+## Deployment
+
+Production runs on **Render** (API + static frontend, one Blueprint) with **Neon** PostgreSQL. Everything is declared in [`render.yaml`](./render.yaml).
+
+1. Create a Neon project and copy its **direct** connection string (host without `-pooler`).
+2. In Render: **New → Blueprint**, select this repository, and paste the connection string when asked for `DATABASE_URL`.
+3. Render builds and starts both services:
+   - **`veyra-orbital-api`** (Node web service, Frankfurt). On start it runs `prisma migrate deploy` (applies committed migrations only; a no-op when current), then `node dist/server.js`. Health check: `/api/health`.
+   - **`veyra-orbital`** (static site). Serves `apps/web/dist`, rewrites client routes such as `/reserve` to `index.html`, and sends cache and security headers (including a Content-Security-Policy).
+4. The two services point at each other through `CORS_ORIGIN` (API) and `VITE_API_BASE_URL` (frontend, applied at build time). Both default to the URLs Render derives from the service names. If Render assigns different URLs, update both values and redeploy.
+
+| Variable | Service | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | API | Neon connection string (secret, entered once in Render) |
+| `CORS_ORIGIN` | API | The frontend's public URL; other origins are refused |
+| `TRUST_PROXY` | API | `1` on Render, so rate limiting sees each visitor's IP |
+| `NODE_ENV` | API | `production` |
+| `VITE_API_BASE_URL` | Web | The API's public URL, built into the bundle |
+
+> The free Render plan sleeps after ~15 idle minutes and takes ~30–50 s to wake. The reservation page pings `/api/health` as soon as it opens, so the API is usually awake by the time the form is submitted.
 
 ## Available Scripts
 
