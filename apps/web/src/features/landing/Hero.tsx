@@ -26,10 +26,10 @@ function HorizonBackdrop() {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
       <div className={`${HORIZON_ANCHOR} aspect-square w-[320%] sm:w-[210%] lg:w-[150%]`}>
-        <div className="size-full animate-horizon horizon-planet" />
+        <div className="size-full motion-safe:animate-horizon horizon-planet" />
       </div>
       <div className={`${HORIZON_ANCHOR} h-24 w-[90%] -translate-y-1/2 sm:w-[60%] lg:w-[44%]`}>
-        <div className="size-full animate-horizon horizon-sun" style={delay(400)} />
+        <div className="size-full motion-safe:animate-horizon horizon-sun" style={delay(400)} />
       </div>
     </div>
   );
@@ -45,7 +45,7 @@ export function Hero() {
 
       <Container size="wide" className="flex flex-1 flex-col justify-start pt-32 sm:pt-40 lg:pt-48">
         <p
-          className="animate-rise font-mono text-eyebrow tracking-eyebrow text-titanium uppercase"
+          className="motion-safe:animate-rise font-mono text-eyebrow tracking-eyebrow text-titanium uppercase"
           style={delay(100)}
         >
           Private orbital residence · Inaugural season 2031
@@ -53,14 +53,14 @@ export function Hero() {
 
         <h1
           id="hero-title"
-          className="mt-6 max-w-[14ch] animate-rise font-display text-display-xl text-balance text-ivory"
+          className="mt-6 max-w-[14ch] motion-safe:animate-rise font-display text-display-xl text-balance text-ivory"
           style={delay(200)}
         >
           Seven days <em className="text-titanium">above</em> the world.
         </h1>
 
         <p
-          className="mt-8 max-w-lede animate-rise text-body-lg text-pretty text-titanium"
+          className="mt-8 max-w-lede motion-safe:animate-rise text-body-lg text-pretty text-titanium"
           style={delay(350)}
         >
           VEYRA ORBITAL is a private station 408 km up. A handful of guests at a time, sixteen
@@ -68,7 +68,7 @@ export function Hero() {
         </p>
 
         <div
-          className="mt-10 flex animate-rise flex-wrap items-center gap-x-8 gap-y-4"
+          className="mt-10 flex motion-safe:animate-rise flex-wrap items-center gap-x-8 gap-y-4"
           style={delay(500)}
         >
           <Button href={reserveHref()} size="lg">
@@ -85,7 +85,7 @@ export function Hero() {
       <div className="bg-linear-to-t from-void from-75% to-transparent">
         <Container size="wide" className="pt-16 pb-8">
           <dl
-            className="grid animate-rise grid-cols-2 gap-x-6 gap-y-6 border-t border-line pt-6 md:grid-cols-4"
+            className="grid motion-safe:animate-rise grid-cols-2 gap-x-6 gap-y-6 border-t border-line pt-6 md:grid-cols-4"
             style={delay(700)}
           >
             {TELEMETRY.map((item) => (
