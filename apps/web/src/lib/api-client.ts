@@ -1,8 +1,11 @@
-import type {
-  ApiErrorResponse,
-  ApiFieldError,
-  ApiResponse,
-  HealthCheckData,
+import {
+  reservationRecordSchema,
+  type ApiErrorResponse,
+  type ApiFieldError,
+  type ApiResponse,
+  type CreateReservationInput,
+  type HealthCheckData,
+  type ReservationRecord,
 } from '@veyra/shared';
 import { webEnv } from './env';
 
@@ -27,13 +30,21 @@ export class ApiClientError extends Error {
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const url = `${webEnv.apiBaseUrl}${path}`;
-  const response = await fetch(url, {
-    ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      ...init?.headers,
-    },
-  });
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      ...init,
+      headers: {
+        'Content-Type': 'application/json',
+        ...init?.headers,
+      },
+    });
+  } catch (error) {
+    // Aborts are the caller's decision (unmount, timeout): let them through.
+    if (error instanceof DOMException && error.name === 'AbortError') throw error;
+    // Anything else is a transport failure: offline, DNS, CORS, refused.
+    throw new ApiClientError(0, 'NETWORK_ERROR', 'Unable to reach the server.');
+  }
 
   let payload: ApiResponse<T> | null = null;
   try {
@@ -65,5 +76,29 @@ export const apiClient = {
       method: 'GET',
       signal,
     });
+  },
+
+  /**
+   * POST /api/reservations. The server re-validates the input and returns the
+   * persisted record with its authoritative reference code and total.
+   */
+  async createReservation(
+    input: CreateReservationInput,
+    signal?: AbortSignal,
+  ): Promise<ReservationRecord> {
+    const data = await request<unknown>('/api/reservations', {
+      method: 'POST',
+      body: JSON.stringify(input),
+      signal,
+    });
+    const parsed = reservationRecordSchema.safeParse(data);
+    if (!parsed.success) {
+      throw new ApiClientError(
+        502,
+        'INVALID_RESPONSE',
+        'The server returned an unexpected reservation payload.',
+      );
+    }
+    return parsed.data;
   },
 };
