@@ -3,6 +3,7 @@ import { Button } from '@/components/Button';
 import { Container } from '@/components/Container';
 import { reserveHref } from '@/features/reservation/reserve-link';
 import { formatLaunchDate } from '@/lib/format';
+import { HeroOrbBackdrop } from './hero-orb/HeroOrbBackdrop';
 
 const TELEMETRY = [
   { label: 'Altitude', value: '408 km' },
@@ -14,34 +15,13 @@ const TELEMETRY = [
 /** Staggered entrance delays, in ms. */
 const delay = (ms: number) => ({ animationDelay: `${ms}ms` });
 
-/**
- * The Earth's limb, drawn in CSS (horizon-planet / horizon-sun in globals.css).
- * The sunrise sits right of centre and low, so the copy (left) never sits on
- * the bright limb. Planet and sun share one anchor point per breakpoint.
- */
-const HORIZON_ANCHOR =
-  'absolute -translate-x-1/2 top-[71%] left-[78%] sm:top-[68%] sm:left-[64%] lg:top-[62%] lg:left-[66%]';
-
-function HorizonBackdrop() {
-  return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-      <div className={`${HORIZON_ANCHOR} aspect-square w-[320%] sm:w-[210%] lg:w-[150%]`}>
-        <div className="size-full motion-safe:animate-horizon horizon-planet" />
-      </div>
-      <div className={`${HORIZON_ANCHOR} h-24 w-[90%] -translate-y-1/2 sm:w-[60%] lg:w-[44%]`}>
-        <div className="size-full motion-safe:animate-horizon horizon-sun" style={delay(400)} />
-      </div>
-    </div>
-  );
-}
-
 export function Hero() {
   return (
     <section
       aria-labelledby="hero-title"
       className="relative isolate flex min-h-[max(100dvh,40rem)] flex-col overflow-hidden"
     >
-      <HorizonBackdrop />
+      <HeroOrbBackdrop />
 
       <Container size="wide" className="flex flex-1 flex-col justify-start pt-32 sm:pt-40 lg:pt-48">
         <p
@@ -80,7 +60,7 @@ export function Hero() {
         </div>
       </Container>
 
-      {/* The planet fades to void behind the telemetry so its small labels
+      {/* The orb fades to void behind the telemetry so its small labels
           always sit on a solid surface, whatever the horizon does. */}
       <div className="bg-linear-to-t from-void from-75% to-transparent">
         <Container size="wide" className="pt-16 pb-8">
