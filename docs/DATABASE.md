@@ -22,7 +22,7 @@ For a 72-hour test assignment featuring a fictional 2031 booking experience, the
 | Column | Prisma Field | Type | Constraints / Notes |
 | --- | --- | --- | --- |
 | `id` | `id` | `String` | Primary key (`cuid()`). |
-| `reference_code` | `referenceCode` | `String` | `@unique`. Human-readable booking code (e.g., `VYR-2031-8492`) generated server-side. |
+| `reference_code` | `referenceCode` | `String` | `@unique`. Human-readable booking code (e.g., `VYR-2031-7QK4`) generated server-side: mission year plus 4 characters from an unambiguous alphabet (no `0/O/1/I/L`), using `crypto.randomInt`. A collision with the unique index is retried with a fresh code. |
 | `mission_date` | `missionDate` | `String` | ISO date string (`YYYY-MM-DD`) validated against `MISSION_LAUNCH_DATES`. |
 | `cabin_tier` | `cabinTier` | `CabinTier` | Enum (`ORBITAL` \| `HORIZON` \| `ZENITH`). |
 | `guest_count` | `guestCount` | `Int` | Default `1`. Validated `1..maxGuests` for the selected `cabinTier`. |
@@ -67,7 +67,7 @@ All external input is validated by `createReservationSchema` in `packages/shared
 ## 4. Migration Strategy
 
 ### Local Development
-1. Set `DATABASE_URL` in `.env`.
+1. Set `DATABASE_URL` in the repository root `.env` (or `apps/api/.env`). `apps/api/prisma.config.ts` loads the same files as the API runtime, so the Prisma CLI finds it from either. For **Neon**, use the **direct** connection string (host without `-pooler`): `prisma migrate` needs a direct connection.
 2. Generate the Prisma Client (can be run without a DB connection):
    ```bash
    npm run db:generate

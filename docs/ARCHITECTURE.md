@@ -120,7 +120,7 @@ This layout keeps frontend, backend, and database responsibilities cleanly separ
 2. Frontend validates step inputs with `createReservationSchema` from `@veyra/shared`.
 3. On submit, `apiClient.createReservation(payload)` sends `POST /api/reservations`.
 4. Express runs `validateBody(createReservationSchema)` — rejects invalid input with `400 VALIDATION_ERROR` and field-level `details`.
-5. `reservations.service.ts` computes authoritative `totalPriceUsd` from `CABIN_TIER_CATALOG`, generates a unique `referenceCode` (e.g. `VYR-2031-XXXX`), and inserts into PostgreSQL via Prisma.
+5. `reservation.service.ts` computes the authoritative `totalPriceUsd` with `calculateReservationTotalUsd()` from `@veyra/shared`, generates a unique `referenceCode` (e.g. `VYR-2031-7QK4`, retried on collision), and inserts into PostgreSQL via Prisma. Client-sent `totalPriceUsd`, `referenceCode` or `status` are stripped by the schema and never used. An unconfigured or unreachable database returns `503 SERVICE_UNAVAILABLE`.
 6. API returns `201 Created` with the persisted `ReservationRecord`.
 7. Frontend transitions to Step 4 (Confirmation) displaying the reference code and summary.
 
@@ -128,7 +128,7 @@ This layout keeps frontend, backend, and database responsibilities cleanly separ
 
 ## 6. Shared Concerns
 
-- **Security Basics:** `helmet()` HTTP headers, explicit `CORS_ORIGIN` allowlist, `100kb` JSON body limit, strict Zod input validation, parameterized Prisma queries, and no secrets committed to git. Add basic rate limiting (e.g., `express-rate-limit`) on `POST /api/reservations` in Phase 7.
+- **Security Basics:** `helmet()` HTTP headers, explicit `CORS_ORIGIN` allowlist, `100kb` JSON body limit, strict Zod input validation, parameterized Prisma queries, and no secrets committed to git. `POST /api/reservations` is rate limited per IP with `express-rate-limit` (10 requests / 15 min, `429 RATE_LIMITED`); set `TRUST_PROXY` to the number of proxy hops in production so the limit keys on the visitor IP. There is intentionally no lookup-by-reference endpoint, so a short code never exposes guest details.
 - **Testing Strategy:** Pragmatic for 72 hours — prioritize TypeScript + ESLint + build checks, API integration verification (via `curl`/script or Vitest + Supertest against `createApp()`), and manual responsive/accessibility walkthroughs.
 - **Deployment Architecture:**
   - **Frontend:** Vercel or Netlify (build `npm run build:shared && npm run build --workspace=@veyra/web`, output `apps/web/dist`, set `VITE_API_BASE_URL`).
@@ -141,6 +141,6 @@ This layout keeps frontend, backend, and database responsibilities cleanly separ
 
 - Real-time cabin availability and seat inventory per launch window (normalized `MissionWindow` table).
 - Email confirmation delivery (Resend / Postmark) upon reservation creation.
-- Rate limiting and idempotency keys on `POST /api/reservations`.
+- Idempotency keys on `POST /api/reservations`, and a shared rate-limit store (e.g. Redis) if the API runs on more than one instance.
 - End-to-end Playwright smoke tests covering landing scroll and reservation submission.
 - Admin dashboard / authentication for reviewing and confirming pending reservations.
