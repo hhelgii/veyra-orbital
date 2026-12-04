@@ -1,7 +1,5 @@
 import { CABIN_TIERS, CABIN_TIER_CATALOG, type CabinTier } from '@veyra/shared';
 import { useId, useRef, useState, type KeyboardEvent } from 'react';
-import { Button } from '@/components/Button';
-import { reserveHref } from '@/features/reservation/reserve-link';
 import { cx } from '@/lib/cx';
 import { STATION_MODULES, TIER_MODULE, type ModuleId, type StationModule } from './station-content';
 import { StationDiagram } from './StationDiagram';
@@ -71,16 +69,24 @@ function ModulePanel({ module }: { module: StationModule }) {
         ))}
       </dl>
 
-      <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4">
-        <p className="text-small text-titanium">
-          {tier ? `Private to ${tier.name} guests.` : 'Shared by every guest aboard.'}
-        </p>
-        {module.tier && tier && (
-          <Button href={reserveHref(module.tier)} variant="secondary">
-            Reserve {tier.name}
-          </Button>
+      <p className="mt-6 text-small text-titanium">
+        {tier ? (
+          <>
+            Private to{' '}
+            {/* Points to the tier cards rather than straight to booking:
+                the explorer is for looking around. */}
+            <a
+              href="#missions"
+              className="text-ivory underline decoration-line-strong underline-offset-4 transition-colors duration-(--duration-interaction) ease-standard hover:decoration-ivory"
+            >
+              {tier.name}
+            </a>{' '}
+            guests.
+          </>
+        ) : (
+          'Shared by every guest aboard.'
         )}
-      </div>
+      </p>
     </>
   );
 }

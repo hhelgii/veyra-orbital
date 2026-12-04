@@ -121,13 +121,14 @@ export function Navigation({ links, cta, brandHref = '#top' }: NavigationProps) 
             </ul>
 
             <div className="flex items-center gap-2">
-              {/* Display is controlled by a wrapper: Button's own inline-flex
-                  would otherwise conflict with a `hidden` class. */}
-              <div className="hidden lg:block">
-                <Button href={cta.href} variant="secondary">
-                  {cta.label}
-                </Button>
-              </div>
+              {/* A quiet text link, a shade brighter than the section links:
+                  always within reach, never competing with the page. */}
+              <a
+                href={cta.href}
+                className="hidden min-h-11 items-center text-small text-ivory transition-colors duration-(--duration-interaction) ease-standard hover:text-solar-bright lg:flex"
+              >
+                {cta.label}
+              </a>
 
               <button
                 ref={toggleRef}
@@ -175,7 +176,13 @@ export function Navigation({ links, cta, brandHref = '#top' }: NavigationProps) 
               ))}
             </ul>
             <div className="px-gutter pb-10">
-              <Button href={cta.href} size="lg" className="w-full" onClick={() => closeMenu(true)}>
+              <Button
+                href={cta.href}
+                variant="secondary"
+                size="lg"
+                className="w-full"
+                onClick={() => closeMenu(true)}
+              >
                 {cta.label}
               </Button>
             </div>

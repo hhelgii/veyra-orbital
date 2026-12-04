@@ -49,7 +49,7 @@ export function SiteFooter() {
 
           <nav aria-label="Footer">
             <ul className="flex flex-wrap gap-x-8">
-              {[...LANDING_NAV_LINKS, { href: reserveHref(), label: 'Reserve' }].map((link) => (
+              {LANDING_NAV_LINKS.map((link) => (
                 <li key={link.href}>
                   <a
                     href={link.href}
