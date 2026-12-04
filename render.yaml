@@ -32,7 +32,7 @@ services:
       - key: DATABASE_URL
         sync: false # Neon direct connection string (no -pooler), entered on creation
       - key: CORS_ORIGIN
-        value: https://veyra-orbital.onrender.com
+        value: https://veyra-orbital-oqld.onrender.com
       - key: TRUST_PROXY
         value: "1" # Render's load balancer: rate limiting keys on the visitor IP
 
@@ -49,7 +49,7 @@ services:
       - key: NODE_VERSION
         value: "20"
       - key: VITE_API_BASE_URL
-        value: https://veyra-orbital-api.onrender.com
+        value: https://veyra-orbital-api-ihcc.onrender.com
     routes:
       # SPA fallback for client routes such as /reserve. Render skips rules
       # for paths that match a real file (assets, robots.txt, favicon).
@@ -71,4 +71,4 @@ services:
         value: DENY
       - path: /*
         name: Content-Security-Policy
-        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://veyra-orbital-api.onrender.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://veyra-orbital-api-ihcc.onrender.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
