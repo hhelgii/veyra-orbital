@@ -12,7 +12,7 @@ import { Station } from './station/Station';
 
 export function LandingPage() {
   const mainRef = useRef<HTMLElement>(null);
-  // Deep links (/#missions, the reservation page's Exit) land on their section.
+  // Deep links (/#missions, /#faq…) land on their section.
   useInitialHashScroll(mainRef);
 
   return (

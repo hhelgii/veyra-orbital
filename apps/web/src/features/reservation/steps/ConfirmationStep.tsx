@@ -67,6 +67,7 @@ export function ConfirmationStep({
     ['Guests', String(record.guestCount)],
     ['Lead guest', `${record.firstName} ${record.lastName}`],
     ['Email', record.email],
+    ['Phone', record.phone],
     ['Status', STATUS_LABEL[record.status]],
   ];
 

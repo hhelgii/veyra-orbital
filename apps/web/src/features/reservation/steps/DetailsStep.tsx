@@ -1,13 +1,14 @@
 import { Button } from '@/components/Button';
 import { TextField } from '@/components/TextField';
-import { fieldId, type GuestField } from '../reservation-model';
+import { PhoneField } from '../PhoneField';
+import { FIELD_ORDER, fieldId, type GuestField } from '../reservation-model';
 import { StepShell } from '../StepShell';
 import type { StepProps } from './step-props';
 
 const SPECIAL_REQUESTS_MAX = 1000;
 
 export function DetailsStep({ flow, headingRef, onNext, onBack }: StepProps) {
-  const { draft, errors, submission } = flow;
+  const { draft, errors, serverErrors, submission } = flow;
   const submitting = submission.status === 'submitting';
 
   /** Shared wiring for each text field. */
@@ -19,13 +20,34 @@ export function DetailsStep({ flow, headingRef, onNext, onBack }: StepProps) {
     onChange: (event: { target: { value: string } }) => flow.setField(name, event.target.value),
   });
 
+  // Field-level problems from the server (e.g. a duplicate email) are listed
+  // with links to their fields, and drop off as each field is edited. Other
+  // failures (network, timeout, 5xx) offer a retry instead.
+  const flagged = submission.status === 'error' ? FIELD_ORDER.filter((name) => serverErrors[name]) : [];
+  const showServerError =
+    submission.status === 'error' && (submission.fields.length === 0 || flagged.length > 0);
   const serverError =
-    submission.status === 'error' ? (
+    showServerError ? (
       <div role="alert" className="rounded-sharp border border-danger/60 bg-hull p-5 sm:p-6">
         <p className="text-small text-ivory">{submission.message}</p>
-        <Button variant="secondary" className="mt-4" onClick={onNext}>
-          Try again
-        </Button>
+        {flagged.length > 0 ? (
+          <ul className="mt-3 space-y-1 text-small">
+            {flagged.map((name) => (
+              <li key={name}>
+                <a
+                  href={`#${fieldId(name)}`}
+                  className="text-danger underline decoration-danger/40 underline-offset-4 hover:decoration-danger"
+                >
+                  {serverErrors[name]}
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Button variant="secondary" className="mt-4" onClick={onNext}>
+            Try again
+          </Button>
+        )}
       </div>
     ) : null;
 
@@ -55,13 +77,13 @@ export function DetailsStep({ flow, headingRef, onNext, onBack }: StepProps) {
           spellCheck={false}
           maxLength={160}
         />
-        <TextField
-          {...field('phone')}
-          label="Phone, with country code"
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
-          maxLength={32}
+        <PhoneField
+          region={draft.phoneRegion}
+          number={draft.phone}
+          regionError={errors.phoneRegion}
+          numberError={errors.phone}
+          onRegionChange={(value) => flow.setField('phoneRegion', value)}
+          onNumberChange={(value) => flow.setField('phone', value)}
         />
         <TextField
           {...field('country')}

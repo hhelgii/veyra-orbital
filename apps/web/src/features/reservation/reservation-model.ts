@@ -1,6 +1,10 @@
 import {
   CABIN_TIER_CATALOG,
+  PHONE_MESSAGES,
+  composePhone,
   createReservationSchema,
+  findDialRegion,
+  normalizePhone,
   type CabinTier,
   type CreateReservationInput,
   type MissionLaunchDate,
@@ -29,6 +33,9 @@ export interface ReservationDraft {
   firstName: string;
   lastName: string;
   email: string;
+  /** Region of the selected dial code (e.g. "GB"); '' until chosen. Form-only. */
+  phoneRegion: string;
+  /** The local number as typed, without the dial code. */
   phone: string;
   country: string;
   specialRequests: string;
@@ -46,6 +53,7 @@ const FIELD_STEP: Record<DraftField, StepIndex> = {
   firstName: 2,
   lastName: 2,
   email: 2,
+  phoneRegion: 2,
   phone: 2,
   country: 2,
   specialRequests: 2,
@@ -75,6 +83,7 @@ export function createInitialDraft(cabinTier: CabinTier | null): ReservationDraf
     firstName: '',
     lastName: '',
     email: '',
+    phoneRegion: '',
     phone: '',
     country: '',
     specialRequests: '',
@@ -87,14 +96,30 @@ export function clampGuests(guestCount: number, cabinTier: CabinTier | null): nu
   return Math.min(Math.max(1, guestCount), max);
 }
 
+/** Dial code + local number → one international number for the API. */
+function composeDraftPhone(draft: ReservationDraft): string {
+  const entry = findDialRegion(draft.phoneRegion);
+  return entry ? composePhone(entry, draft.phone) : normalizePhone(draft.phone);
+}
+
 /** The draft as the API payload shape (empty optional text → omitted). */
 function toCandidate(draft: ReservationDraft) {
+  const { phoneRegion: _phoneRegion, ...fields } = draft;
   return {
-    ...draft,
+    ...fields,
     missionDate: draft.missionDate ?? undefined,
     cabinTier: draft.cabinTier ?? undefined,
+    phone: composeDraftPhone(draft),
     specialRequests: draft.specialRequests.trim() || undefined,
   };
+}
+
+/** Form-only phone rules: the dial code comes from the selector, never the input. */
+function phoneFormErrors(draft: ReservationDraft, errors: FieldErrors): void {
+  if (errors.phone === PHONE_MESSAGES.dialCode) delete errors.phone;
+  if (!findDialRegion(draft.phoneRegion)) errors.phoneRegion = PHONE_MESSAGES.dialCode;
+  const local = normalizePhone(draft.phone);
+  if (local.startsWith('+')) errors.phone = PHONE_MESSAGES.localHasCode;
 }
 
 /** Validates the whole draft. On success returns the parsed, trimmed payload. */
@@ -102,13 +127,15 @@ export function validateDraft(
   draft: ReservationDraft,
 ): { data: CreateReservationInput; errors: null } | { data: null; errors: FieldErrors } {
   const result = createReservationSchema.safeParse(toCandidate(draft));
-  if (result.success) return { data: result.data, errors: null };
-
   const errors: FieldErrors = {};
-  for (const issue of result.error.issues) {
-    const field = String(issue.path[0] ?? '');
-    if (isDraftField(field) && !errors[field]) errors[field] = issue.message;
+  if (!result.success) {
+    for (const issue of result.error.issues) {
+      const field = String(issue.path[0] ?? '');
+      if (isDraftField(field) && !errors[field]) errors[field] = issue.message;
+    }
   }
+  phoneFormErrors(draft, errors);
+  if (result.success && Object.keys(errors).length === 0) return { data: result.data, errors: null };
   return { data: null, errors };
 }
 

@@ -1,4 +1,4 @@
-import type { CabinTier, ReservationRecord } from '@veyra/shared';
+import { DUPLICATE_RESERVATION_CODE, findDialRegion, type CabinTier, type ReservationRecord } from '@veyra/shared';
 import { useCallback, useEffect, useReducer, useRef } from 'react';
 import { ApiClientError, apiClient } from '@/lib/api-client';
 import {
@@ -21,7 +21,8 @@ const SUBMIT_TIMEOUT_MS = 20_000;
 export type Submission =
   | { status: 'idle' }
   | { status: 'submitting' }
-  | { status: 'error'; message: string }
+  /** `fields`: the fields the server flagged (empty for transport/server failures). */
+  | { status: 'error'; message: string; fields: DraftField[] }
   | { status: 'success'; record: ReservationRecord };
 
 interface FlowState {
@@ -57,12 +58,18 @@ function reducer(state: FlowState, action: FlowAction): FlowState {
   if (state.submission.status === 'success') return state;
 
   switch (action.type) {
-    case 'setField':
-      return {
-        ...state,
-        draft: { ...state.draft, [action.field]: action.value },
-        serverErrors: withoutServerError(state.serverErrors, action.field),
-      };
+    case 'setField': {
+      const draft = { ...state.draft, [action.field]: action.value };
+      let serverErrors = withoutServerError(state.serverErrors, action.field);
+      if (action.field === 'phoneRegion') {
+        // A new dial code makes a new number; and it is a fair guess at the
+        // country of residence when that is still empty.
+        serverErrors = withoutServerError(serverErrors, 'phone');
+        const entry = findDialRegion(action.value);
+        if (entry && draft.country.trim() === '') draft.country = entry.country;
+      }
+      return { ...state, draft, serverErrors };
+    }
     case 'setDate':
       return {
         ...state,
@@ -106,7 +113,11 @@ function reducer(state: FlowState, action: FlowAction): FlowState {
         ...state,
         step: errorStep ?? state.step,
         serverErrors: action.fieldErrors,
-        submission: { status: 'error', message: action.message },
+        submission: {
+          status: 'error',
+          message: action.message,
+          fields: Object.keys(action.fieldErrors).filter(isDraftField),
+        },
       };
     }
   }
@@ -124,6 +135,9 @@ function describeFailure(error: unknown, timedOut: boolean): { message: string; 
       if (isDraftField(detail.field) && !fieldErrors[detail.field]) fieldErrors[detail.field] = detail.message;
     }
     if (Object.keys(fieldErrors).length > 0) {
+      if (error.code === DUPLICATE_RESERVATION_CODE) {
+        return { message: 'We already hold a reservation with these contact details.', fieldErrors };
+      }
       return { message: 'Some details need another look before we can hold your window.', fieldErrors };
     }
     if (error.status === 0) {
@@ -218,6 +232,8 @@ export function useReservationFlow(initialTier: CabinTier | null) {
     step,
     draft,
     errors,
+    /** Field errors from the last submission, still unresolved. */
+    serverErrors,
     submission: state.submission,
     setField: useCallback((field: GuestField, value: string) => dispatch({ type: 'setField', field, value }), []),
     setDate: useCallback((value: NonNullable<ReservationDraft['missionDate']>) => dispatch({ type: 'setDate', value }), []),

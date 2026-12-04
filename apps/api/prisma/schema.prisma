@@ -27,8 +27,10 @@ model Reservation {
   guestCount      Int               @default(1) @map("guest_count")
   firstName       String            @map("first_name")
   lastName        String            @map("last_name")
-  email           String
-  phone           String
+  /// Stored trimmed and lowercased; one reservation per address.
+  email           String            @unique
+  /// Stored as E.164 (+447700900123); one reservation per number.
+  phone           String            @unique
   country         String
   specialRequests String?           @map("special_requests")
   totalPriceUsd   Int               @map("total_price_usd")
@@ -36,7 +38,6 @@ model Reservation {
   createdAt       DateTime          @default(now()) @map("created_at")
   updatedAt       DateTime          @updatedAt @map("updated_at")
 
-  @@index([email])
   @@index([missionDate])
   @@index([status])
   @@index([createdAt])
