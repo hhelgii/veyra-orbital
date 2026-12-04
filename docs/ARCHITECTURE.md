@@ -27,7 +27,7 @@ This layout keeps frontend, backend, and database responsibilities cleanly separ
 - **Chosen:** Vite 6 + React 19 + TypeScript (`strict`).
 - **Why:** Fast HMR, zero SSR hydration pitfalls with scroll-driven animation/WebGL/canvas libraries, simple static deployment (Vercel/Netlify/Cloudflare Pages), and clear separation from the Node.js API.
 - **Alternatives considered:** Next.js (App Router).
-- **Why Vite fits this assignment:** VEYRA ORBITAL is a cinematic marketing + booking experience with a dedicated Node.js backend requirement. Next.js adds SSR/RSC complexity and hydration overhead for scroll/3D choreography without delivering benefits that outweigh Vite's speed within a 72-hour window.
+- **Why Vite fits this assignment:** VEYRA ORBITAL is a cinematic marketing + booking experience with a dedicated Node.js backend requirement. Next.js adds SSR/RSC complexity and hydration overhead for scroll/3D choreography without delivering benefits that outweigh Vite's speed and simplicity for this project.
 
 ### Styling: Tailwind CSS v4
 - **Chosen:** Tailwind CSS v4 (`@tailwindcss/vite`).
@@ -51,12 +51,12 @@ This layout keeps frontend, backend, and database responsibilities cleanly separ
 ### Backend: Node.js + Express 4 + TypeScript
 - **Chosen:** Express 4 with TypeScript (`tsx` in dev, `tsc` for production build), `helmet`, and `cors`.
 - **Why:** Battle-tested, minimal learning curve, predictable middleware pipeline, excellent Claude Code comprehension, and zero framework magic.
-- **Alternatives considered:** Fastify, NestJS. NestJS is over-engineered for a 72-hour test; Fastify is solid, but Express has simpler middleware ergonomics and fewer type-plugin friction points.
+- **Alternatives considered:** Fastify, NestJS. NestJS is over-engineered for a project of this size; Fastify is solid, but Express has simpler middleware ergonomics and fewer type-plugin friction points.
 
 ### Database & ORM: PostgreSQL + Prisma 6
 - **Chosen:** PostgreSQL with Prisma 6 (`@prisma/client`).
 - **Why:** Declarative schema (`schema.prisma`), generated strongly-typed client, straightforward migrations (`prisma migrate dev`), and easy hosted setup (Neon, Supabase, or Railway).
-- **Alternatives considered:** Drizzle ORM, raw `pg`. Prisma's schema-first workflow and Prisma Studio accelerate iteration and debugging in a 72-hour sprint.
+- **Alternatives considered:** Drizzle ORM, raw `pg`. Prisma's schema-first workflow and Prisma Studio accelerate iteration and debugging.
 
 ---
 
@@ -129,7 +129,7 @@ This layout keeps frontend, backend, and database responsibilities cleanly separ
 ## 6. Shared Concerns
 
 - **Security Basics:** `helmet()` HTTP headers, explicit `CORS_ORIGIN` allowlist, `100kb` JSON body limit, strict Zod input validation, parameterized Prisma queries, and no secrets committed to git. `POST /api/reservations` is rate limited per IP with `express-rate-limit` (10 requests / 15 min, `429 RATE_LIMITED`); set `TRUST_PROXY` to the number of proxy hops in production so the limit keys on the visitor IP. There is intentionally no lookup-by-reference endpoint, so a short code never exposes guest details.
-- **Testing Strategy:** Pragmatic for 72 hours — prioritize TypeScript + ESLint + build checks, API integration verification (via `curl`/script or Vitest + Supertest against `createApp()`), and manual responsive/accessibility walkthroughs.
+- **Testing Strategy:** Pragmatic — prioritize TypeScript + ESLint + build checks, API integration verification (via `curl`/script or Vitest + Supertest against `createApp()`), and manual responsive/accessibility walkthroughs.
 - **Deployment Architecture:**
   - **Frontend:** Vercel or Netlify (build `npm run build:shared && npm run build --workspace=@veyra/web`, output `apps/web/dist`, set `VITE_API_BASE_URL`).
   - **Backend:** Render, Railway, or Fly.io (build `npm run build:shared && npm run build --workspace=@veyra/api`, start `npm run start --workspace=@veyra/api`, set `DATABASE_URL` and `CORS_ORIGIN`).

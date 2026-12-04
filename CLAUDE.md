@@ -1,6 +1,6 @@
 # CLAUDE.md — VEYRA ORBITAL
 
-This file is the primary operating guide for Claude Code working in this repository. Follow these rules and conventions strictly to deliver a polished, production-quality product within the 72-hour assignment window.
+This file is the primary operating guide for Claude Code working in this repository. Follow these rules and conventions strictly to deliver a polished, production-quality product.
 
 ---
 
@@ -131,7 +131,7 @@ All API routes live under `/api/*` and return a consistent JSON envelope:
    - Manual / browser verification for UI and API behavior.
 7. **Report accurately:** List modified/created files, verification commands run, and any remaining caveats or risks. Never claim a feature works without actually verifying it.
 8. **Clarify genuine ambiguity:** Ask concise questions when a product/design choice is genuinely open (e.g., choosing the interactive centrepiece concept).
-9. **Protect the 72-hour deadline:** Prioritize a complete, cohesive, deployed end-to-end product over over-engineered polish on one isolated section.
+9. **Ship the whole product first:** Prioritize a complete, cohesive, deployed end-to-end product over over-engineered polish on one isolated section.
 
 ---
 

@@ -1,6 +1,6 @@
 # AI_NOTES.md — VEYRA ORBITAL
 
-How AI tools were used during the 72-hour VEYRA ORBITAL assignment.
+How AI tools were used during the VEYRA ORBITAL assignment.
 
 ---
 

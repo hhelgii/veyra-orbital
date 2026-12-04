@@ -1,14 +1,15 @@
-# IMPLEMENTATION_PLAN.md — VEYRA ORBITAL (72-Hour Roadmap)
+# IMPLEMENTATION_PLAN.md — VEYRA ORBITAL (Roadmap)
 
-This roadmap breaks the 72-hour assignment into 10 realistic, ordered phases. It is designed to protect the deadline by getting the end-to-end vertical slice (landing page + working PostgreSQL-backed reservation flow + public deployment) working early, then layering polish.
+This roadmap breaks the assignment into 10 ordered phases. It gets the end-to-end vertical slice (landing page + working PostgreSQL-backed reservation flow + public deployment) working early, then layers polish on top.
 
 ---
 
-## Suggested 72-Hour Pacing
+## Phase Order & Dependencies
 
-- **Day 1 (Hours 0–24):** Phase 1 (done) → Phase 2 (Design System) → Phase 3 (Landing & Hero) → Phase 4 (Scroll Storytelling).
-- **Day 2 (Hours 24–48):** Phase 5 (Station & Interactive Centrepiece) → Phase 6 (Reservation Flow UI) → Phase 7 (Backend & PostgreSQL Integration).
-- **Day 3 (Hours 48–72):** Phase 8 (Responsive & Accessibility) → Phase 9 (Performance) → Phase 10 (Testing, Deployment & Final Polish).
+1. **Foundations:** Phase 1 (done) → Phase 2 (Design System). Every section builds on the tokens and primitives.
+2. **Landing experience:** Phase 3 (Landing & Hero) → Phase 4 (Scroll Storytelling) → Phase 5 (Station & Interactive Centrepiece), assembled from the design system.
+3. **Core booking slice:** Phase 6 (Reservation Flow UI) → Phase 7 (Backend & PostgreSQL Integration). Both share the `@veyra/shared` schemas; this is the highest-priority functional requirement.
+4. **Hardening and release:** Phase 8 (Responsive & Accessibility) → Phase 9 (Performance) → Phase 10 (Testing, Deployment & Final Polish), applied once the features exist.
 
 ---
 
@@ -30,7 +31,7 @@ This roadmap breaks the 72-hour assignment into 10 realistic, ordered phases. It
   - Build core UI primitives in `apps/web/src/components/`: `Container`, `Button`, `SectionHeading`, `Navigation`, `Divider`.
   - Add `useReducedMotion` hook in `apps/web/src/hooks/`.
 - **Expected outcome:** Cohesive visual language and reusable primitives ready to assemble pages quickly without inconsistent ad-hoc styling.
-- **Risks:** Spending too long tweaking tokens before seeing real content. Cap at ~3 hours.
+- **Risks:** Over-tuning tokens before seeing real content. Settle a solid baseline, then refine it against real sections.
 
 ---
 
@@ -67,7 +68,7 @@ This roadmap breaks the 72-hour assignment into 10 realistic, ordered phases. It
   - Decide and build **one** interactive centrepiece (e.g., interactive orbital station deck/module explorer, live orbital altitude/sunrise simulator, or lightweight Three.js orbital sphere with clickable station hotspots).
   - Lazy-load heavy visual assets or 3D chunks with graceful fallback on mobile/reduced motion.
 - **Expected outcome:** A memorable signature interaction that elevates the site above a static brochure.
-- **Risks:** Over-scoping 3D/WebGL work and burning 15+ hours. Time-box the centrepiece to 6–8 hours max.
+- **Risks:** Over-scoping 3D/WebGL work at the expense of the core booking flow. Keep the centrepiece to one focused interaction and build the core flow first.
 
 ---
 
@@ -136,13 +137,13 @@ This roadmap breaks the 72-hour assignment into 10 realistic, ordered phases. It
   - Smoke-test the public production URL end-to-end (including submitting a real reservation and checking the database).
   - Complete `AI_NOTES.md` with honest reflections and actual Claude Code usage.
 - **Expected outcome:** Live, publicly accessible, polished VEYRA ORBITAL deployment ready for review.
-- **Risks:** Leaving deployment until the last 2 hours. Deploy a staging version right after Phase 7 so production plumbing is already proven.
+- **Risks:** Leaving deployment until the very end. Deploy a staging version right after Phase 7 so production plumbing is already proven.
 
 ---
 
-## Scope-Cut Plan (If Time Runs Tight)
+## Scope-Cut Plan (Priorities)
 
-If approaching Hour 54 with work remaining, **protect the core requirements first** and simplify in this order:
+If scope has to shrink, **protect the core requirements first** and simplify in this order:
 1. **Simplify the interactive centrepiece:** Replace a full 3D WebGL scene with a sleek interactive SVG/Canvas orbital station deck switcher or orbital telemetry visualizer.
 2. **Simplify scroll storytelling:** Replace complex scroll-scrubbed timelines with clean intersection-observer chapter reveals + sticky progress indicator.
 3. **Defer optional API endpoints:** Skip `GET /api/reservations/:referenceCode` lookup UI; keep `POST /api/reservations` + confirmation screen rock-solid.

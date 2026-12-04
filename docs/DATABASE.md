@@ -4,7 +4,7 @@
 
 VEYRA ORBITAL uses **PostgreSQL** managed through **Prisma 6** (`apps/api/prisma/schema.prisma`).
 
-For a 72-hour test assignment featuring a fictional 2031 booking experience, the schema is intentionally **simple, normalized where helpful, and free of premature complexity**. Mission catalog metadata (launch dates, cabin tier pricing, max guest limits) lives as typed constants in `@veyra/shared` so frontend and backend stay in sync without requiring seed-data synchronization across environments.
+For a test assignment featuring a fictional 2031 booking experience, the schema is intentionally **simple, normalized where helpful, and free of premature complexity**. Mission catalog metadata (launch dates, cabin tier pricing, max guest limits) lives as typed constants in `@veyra/shared` so frontend and backend stay in sync without requiring seed-data synchronization across environments.
 
 ---
 
@@ -88,7 +88,7 @@ All external input is validated by `createReservationSchema` in `packages/shared
 
 ---
 
-## 5. Future Extensions (Out of Scope for Initial 72h Build)
+## 5. Future Extensions (Out of Scope for the Initial Build)
 
 If the platform later grows beyond a single-table booking intake:
 - Add a `MissionWindow` table (`id`, `launchDate`, `returnDate`, `capacity`, `status`) with a foreign key from `Reservation`.

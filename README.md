@@ -2,6 +2,8 @@
 
 Full-stack web platform for **VEYRA ORBITAL**, a fictional private space tourism company offering week-long stays aboard an orbital station in low Earth orbit (inaugural flights planned for 2031).
 
+**Live:** [veyra-orbital-oqld.onrender.com](https://veyra-orbital-oqld.onrender.com) · API health: [veyra-orbital-api-ihcc.onrender.com/api/health](https://veyra-orbital-api-ihcc.onrender.com/api/health)
+
 ## Tech Stack
 
 - **Frontend (`apps/web`):** React 19, TypeScript, Vite 6, Tailwind CSS v4
@@ -56,7 +58,11 @@ Production runs on **Render** (API + static frontend, one Blueprint) with **Neon
 3. Render builds and starts both services:
    - **`veyra-orbital-api`** (Node web service, Frankfurt). On start it runs `prisma migrate deploy` (applies committed migrations only; a no-op when current), then `node dist/server.js`. Health check: `/api/health`.
    - **`veyra-orbital`** (static site). Serves `apps/web/dist`, rewrites client routes such as `/reserve` to `index.html`, and sends cache and security headers (including a Content-Security-Policy).
-4. The two services point at each other through `CORS_ORIGIN` (API) and `VITE_API_BASE_URL` (frontend, applied at build time). Both default to the URLs Render derives from the service names. If Render assigns different URLs, update both values and redeploy.
+4. The two services point at each other through `CORS_ORIGIN` (API) and `VITE_API_BASE_URL` (frontend, applied at build time). Render gave the services suffixed URLs because the plain names were taken, so `render.yaml` sets them explicitly:
+   - Frontend: `https://veyra-orbital-oqld.onrender.com`
+   - API: `https://veyra-orbital-api-ihcc.onrender.com`
+
+   If the services are ever recreated under different URLs, update `CORS_ORIGIN`, `VITE_API_BASE_URL` and the CSP `connect-src` in `render.yaml`, then redeploy.
 
 | Variable | Service | Purpose |
 | --- | --- | --- |
@@ -109,5 +115,5 @@ veyra-orbital/
 
 - [`CLAUDE.md`](./CLAUDE.md) — Development rules, conventions, and workflow instructions for Claude Code.
 - [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — Architecture overview, technical decisions, and data flow.
-- [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md) — 72-hour phased development roadmap.
+- [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md) — Phased development roadmap (order, dependencies, scope and risks).
 - [`docs/DATABASE.md`](./docs/DATABASE.md) — Database schema, validation rules, and migration strategy.
