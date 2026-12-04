@@ -19,7 +19,7 @@ export const R_STATION = 2.0;
 const DEG = Math.PI / 180;
 
 /** θ at each chapter boundary: pad, insertion, rendezvous, de-orbit, splashdown. */
-export const CHAPTER_THETA = [0, 90 * DEG, 270 * DEG, 570 * DEG, 750 * DEG] as const;
+const CHAPTER_THETA = [0, 90 * DEG, 270 * DEG, 570 * DEG, 750 * DEG] as const;
 const [, INSERTION, RENDEZVOUS, DEORBIT, SPLASH] = CHAPTER_THETA;
 
 /** Transfer ellipse: periapsis R_PARKING at INSERTION, apoapsis R_STATION at RENDEZVOUS. */

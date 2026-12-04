@@ -77,18 +77,18 @@ export function interpolate(p: number, input: readonly number[], output: readonl
   return output[output.length - 1] ?? 0;
 }
 
-export const MISSION_DAYS = 7;
+const MISSION_DAYS = 7;
 const ORBIT_ALTITUDE_KM = 408;
 const ORBIT_VELOCITY_KMS = 7.66;
 
-export interface Telemetry {
+interface Telemetry {
   day: number;
   altitudeKm: number;
   velocityKms: number;
   sunrises: number;
 }
 
-export function telemetryAt(p: number): Telemetry {
+function telemetryAt(p: number): Telemetry {
   return {
     day: Math.min(MISSION_DAYS, 1 + Math.floor(interpolate(p, [0.25, 0.95], [0, MISSION_DAYS - 0.001]))),
     altitudeKm: interpolate(p, [0, 0.25, 0.75, 1], [0, ORBIT_ALTITUDE_KM, ORBIT_ALTITUDE_KM, 0]),

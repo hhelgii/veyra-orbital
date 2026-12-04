@@ -60,8 +60,6 @@ export const DIAL_CODES = [
   { region: 'ZA', country: 'South Africa', dialCode: '+27', nationalLength: [9, 9] },
 ] as const satisfies readonly DialCodeEntry[];
 
-export type DialRegion = (typeof DIAL_CODES)[number]['region'];
-
 export function findDialRegion(region: string): DialCodeEntry | undefined {
   return (DIAL_CODES as readonly DialCodeEntry[]).find((entry) => entry.region === region);
 }
@@ -92,7 +90,7 @@ export function composePhone(entry: DialCodeEntry, local: string): string {
 }
 
 /** The dial-code entries matching an E.164 number (longest code first). */
-export function dialEntriesFor(e164: string): DialCodeEntry[] {
+function dialEntriesFor(e164: string): DialCodeEntry[] {
   const entries = (DIAL_CODES as readonly DialCodeEntry[]).filter((entry) => e164.startsWith(entry.dialCode));
   const longest = Math.max(0, ...entries.map((entry) => entry.dialCode.length));
   return entries.filter((entry) => entry.dialCode.length === longest);
@@ -107,7 +105,7 @@ export const PHONE_MESSAGES = {
 } as const;
 
 /** A length message naming the expected digits, e.g. "+44 numbers have 9–10 digits after the country code." */
-export function phoneLengthMessage(entry: DialCodeEntry): string {
+function phoneLengthMessage(entry: DialCodeEntry): string {
   const [min, max] = entry.nationalLength;
   const digits = min === max ? `${min}` : `${min}–${max}`;
   return `${entry.dialCode} numbers have ${digits} digits after the country code.`;

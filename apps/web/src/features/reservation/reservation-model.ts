@@ -71,10 +71,6 @@ export function isDraftField(value: string): value is DraftField {
   return value in FIELD_STEP;
 }
 
-export function stepOfField(field: DraftField): StepIndex {
-  return FIELD_STEP[field];
-}
-
 export function createInitialDraft(cabinTier: CabinTier | null): ReservationDraft {
   return {
     missionDate: null,

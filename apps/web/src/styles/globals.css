@@ -8,7 +8,7 @@
  * utilities (bg-hull, text-titanium, text-display-lg, ease-out-quint, ...) or
  * var(--token) — never through hand-typed hex values.
  *
- * TEXT CONTRAST (WCAG 2.x relative luminance, measured, see the Phase 2 report):
+ * TEXT CONTRAST (WCAG 2.x relative luminance, measured):
  *
  *   token       void   hull   module  bay    allowed on
  *   ivory       16.36  15.68  14.71   13.41  all surfaces
@@ -121,10 +121,6 @@
   --radius-sharp: 2px;
   --radius-pill: 999px;
 
-  /* Elevation = lighter surface + hairline. One optional inner highlight. */
-  --shadow-raised: inset 0 1px 0 0
-    color-mix(in oklab, var(--color-ivory) 6%, transparent);
-
   /* --------------------------------------------------------------- Motion */
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-cinematic: cubic-bezier(0.65, 0, 0.35, 1);
@@ -133,7 +129,6 @@
   /* Entrance animations (CSS only). Collapsed to an instant end state by the
      reduced-motion rules below; `both` keeps the final frame. */
   --animate-rise: rise var(--duration-reveal) var(--ease-out-quint) both;
-  --animate-horizon: horizon var(--duration-cinematic) var(--ease-cinematic) both;
   /* Station diagram: a slow pass of daylight across the hulls (one "orbit"),
      and a leader line drawing itself (paths with pathLength="1"). */
   --animate-daylight: daylight 90s linear infinite;
@@ -161,17 +156,6 @@
     from {
       opacity: 0;
       transform: translateY(1.25rem);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  @keyframes horizon {
-    from {
-      opacity: 0;
-      transform: translateY(4%);
     }
     to {
       opacity: 1;
@@ -263,9 +247,9 @@
 }
 
 /*
- * Brand motif: the Earth's limb seen from orbit. A very large disc whose top
- * edge is the horizon, lit by a thin atmosphere band, plus a low solar flare
- * where the sun clears the limb. Built only from tokens; purely decorative.
+ * The Earth's limb seen from orbit: a very large disc whose top edge is the
+ * horizon, lit by a thin atmosphere band. The hero's backdrop when WebGL2 is
+ * unavailable. Built only from tokens; purely decorative.
  */
 @utility horizon-planet {
   border-radius: 50%;
@@ -280,15 +264,4 @@
     0 -1rem 5rem -0.5rem color-mix(in oklab, var(--color-atmosphere) 20%, transparent),
     0 -3rem 9rem -2rem color-mix(in oklab, var(--color-nebula) 18%, transparent),
     inset 0 1.25rem 3rem -1.5rem color-mix(in oklab, var(--color-atmosphere) 30%, transparent);
-}
-
-@utility horizon-sun {
-  border-radius: 50%;
-  background: radial-gradient(
-    ellipse at 50% 50%,
-    color-mix(in oklab, var(--color-solar-bright) 55%, transparent) 0%,
-    color-mix(in oklab, var(--color-solar) 18%, transparent) 32%,
-    transparent 70%
-  );
-  filter: blur(8px);
 }

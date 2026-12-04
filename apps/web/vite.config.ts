@@ -65,7 +65,7 @@ function fontPreload(fileNames: string[]): Plugin {
   };
 }
 
-/** Landing entry budget, gzip bytes. ~82 kB today; react-dom alone is ~60 kB. */
+/** Landing entry budget, gzip bytes (react-dom alone is ~60 kB). */
 const ENTRY_GZIP_BUDGET = 100_000;
 /** Packages that must stay in their lazy chunks, never in the landing entry. */
 const LAZY_ONLY_PACKAGES = ['zod', 'motion', 'framer-motion', 'three'];
@@ -73,7 +73,8 @@ const LAZY_ONLY_PACKAGES = ['zod', 'motion', 'framer-motion', 'three'];
 /**
  * Fails the build if the entry chunk outgrows its budget or pulls in a
  * package that belongs in a lazy chunk (Zod → reservation flow, Motion →
- * journey sequence). Guards the code-splitting that keeps first load light.
+ * journey sequence, Three.js → journey scene). Guards the code-splitting
+ * that keeps first load light.
  */
 function entryBudget(): Plugin {
   return {
@@ -105,6 +106,11 @@ export default defineConfig({
     alias: {
       '@': path.resolve(__dirname, './src'),
     },
+  },
+  build: {
+    // The lazy Three.js chunk (~535 kB min, ~134 kB gzip) loads only near the
+    // journey section; the landing entry has its own, stricter budget above.
+    chunkSizeWarningLimit: 600,
   },
   server: {
     port: 5173,

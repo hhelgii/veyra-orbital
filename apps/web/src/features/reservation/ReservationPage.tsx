@@ -83,7 +83,6 @@ export default function ReservationPage() {
         Skip to content
       </a>
       <header className="border-b border-line">
-        {/* The wordmark (and the browser's Back) lead home; no separate Exit. */}
         <Container size="wide" className="flex h-16 items-center lg:h-20">
           <a href="/" className="flex min-h-11 items-center font-mono text-small tracking-wordmark text-ivory uppercase">
             Veyra<span className="ml-[0.6em] text-titanium">Orbital</span>

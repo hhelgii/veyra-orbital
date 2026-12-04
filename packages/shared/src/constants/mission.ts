@@ -21,8 +21,8 @@ export interface CabinTierMeta {
 }
 
 /**
- * Initial domain metadata for the three mission tiers.
- * Copy, amenities, and visual presentation will be expanded during UI implementation.
+ * Domain metadata for the three mission tiers: names, per-guest prices and
+ * guest limits. Presentation copy lives in apps/web (tier-content.ts).
  */
 export const CABIN_TIER_CATALOG: Record<CabinTier, CabinTierMeta> = {
   ORBITAL: {

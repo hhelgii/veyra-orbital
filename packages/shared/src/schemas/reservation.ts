@@ -24,7 +24,7 @@ const personName = (label: string) =>
  * Email: trimmed and lowercased before it is checked or stored, so
  * "Guest@Example.com " and "guest@example.com" are the same guest.
  */
-export const emailSchema = z
+const emailSchema = z
   .string()
   .trim()
   .toLowerCase()
@@ -36,7 +36,7 @@ export const emailSchema = z
  * Phone: normalized to E.164 ("+447700900123") before it is checked or
  * stored, so the same number typed with spaces, dashes or brackets matches.
  */
-export const phoneSchema = z
+const phoneSchema = z
   .string()
   .transform(normalizePhone)
   .superRefine((value, ctx) => {
