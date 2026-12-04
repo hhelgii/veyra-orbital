@@ -102,7 +102,7 @@ export function JourneyPinned() {
           // No WebGL: the SVG diagram, sized to the viewport and placed right.
           <MissionDiagram
             progress={scrollYProgress}
-            className="pointer-events-none absolute top-[calc(50%+2.5rem)] left-[70vw] aspect-[3/2] w-[min(60vw,126.9svh)] -translate-x-1/2 -translate-y-[46.9%] xl:left-[68vw] xl:w-[min(70.3vw,126.9svh)]"
+            className="pointer-events-none absolute top-[calc(50%+2.5rem)] left-[70vw] aspect-3/2 w-[min(60vw,126.9svh)] -translate-x-1/2 translate-y-[-46.9%] xl:left-[68vw] xl:w-[min(70.3vw,126.9svh)]"
           />
         )}
 

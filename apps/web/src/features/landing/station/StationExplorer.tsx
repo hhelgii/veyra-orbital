@@ -109,8 +109,8 @@ export function StationExplorer({ className }: { className?: string }) {
         aria-label="Station modules"
         className={cx(
           'relative -mx-gutter flex gap-1 overflow-x-auto px-gutter pr-12 pb-2',
-          '[mask-image:linear-gradient(to_right,black_calc(100%-3rem),transparent)]',
-          'lg:mx-0 lg:grid lg:grid-cols-7 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0 lg:[mask-image:none]',
+          'mask-[linear-gradient(to_right,black_calc(100%-3rem),transparent)]',
+          'lg:mx-0 lg:grid lg:grid-cols-7 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0 lg:mask-none',
         )}
       >
         {STATION_MODULES.map((module, index) => {
@@ -167,7 +167,7 @@ export function StationExplorer({ className }: { className?: string }) {
           aria-labelledby={tabId(active.id)}
           tabIndex={0}
           // Tallest module at each width, so switching never shifts the page below.
-          className="min-h-[29rem] motion-safe:animate-rise motion-safe:[animation-duration:var(--duration-ui)] sm:min-h-[21rem] lg:col-span-5 lg:min-h-[29rem]"
+          className="min-h-116 motion-safe:animate-rise motion-safe:[animation-duration:var(--duration-ui)] sm:min-h-84 lg:col-span-5 lg:min-h-116"
         >
           <ModulePanel module={active} />
         </div>

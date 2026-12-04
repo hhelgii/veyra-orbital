@@ -59,7 +59,7 @@ function StackedChapter({
     >
       {showDiagram && (
         <div className="md:col-span-5">
-          <MissionDiagram progress={progress} className="mx-auto aspect-[3/2] w-full max-w-lg" />
+          <MissionDiagram progress={progress} className="mx-auto aspect-3/2 w-full max-w-lg" />
         </div>
       )}
       <div className={showDiagram ? 'mt-10 md:col-span-7 md:mt-0' : 'md:col-span-8'}>

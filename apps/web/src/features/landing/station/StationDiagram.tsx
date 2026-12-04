@@ -346,7 +346,7 @@ export function StationDiagram({ activeModuleId, hoveredModuleId, onSelect, onHo
 
         {/* Gold glow under the active module; glides between modules. */}
         <g
-          className="transition-transform duration-[900ms] ease-cinematic"
+          className="transition-transform duration-900 ease-cinematic"
           style={{
             transform: `translate(${glow.x + glow.w / 2}px, ${glow.y + glow.h / 2}px) scale(${glow.w * 0.85}, ${glow.h * 1.05})`,
           }}
