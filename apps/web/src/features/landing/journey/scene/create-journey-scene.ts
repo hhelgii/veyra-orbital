@@ -57,7 +57,9 @@ const FOV = 30;
 /** On-screen tilt of the whole view, CSS-style: negative leans it counter-clockwise (left). */
 const SCREEN_ROLL_DEG = -20;
 const TRAIL_POINTS = 3200;
-const STAR_COUNT = 520;
+const STAR_COUNT = 2600;
+/** Share of stars drawn larger and brighter, so the field has depth. */
+const BRIGHT_STAR_SHARE = 0.08;
 
 const vec3 = (rgb: Rgb) => new Vector3(rgb[0], rgb[1], rgb[2]);
 
@@ -150,12 +152,16 @@ const EARTH_FRAG = /* glsl */ `
   void main() {
     vec3 n = normalize(vNormal);
     float lit = max(dot(n, normalize(uLight)), 0.0);
-    float rim = pow(1.0 - max(dot(n, normalize(vView)), 0.0), 2.4);
+    float rim = pow(1.0 - max(dot(n, normalize(vView)), 0.0), 2.2);
     vec3 col = uHull;
-    col += uAtmosphere * (0.04 + 0.2 * lit);
-    col += uNebula * 0.05 * (1.0 - lit);
-    col += uSolar * pow(lit, 10.0) * 0.08;
-    col += mix(uNebula, uAtmosphere, 0.6) * rim * 0.6;
+    // Day side: violet at the terminator brightening to indigo-blue.
+    col += mix(uNebula, uAtmosphere, smoothstep(0.0, 0.8, lit)) * (0.08 + 0.42 * lit);
+    // Night side keeps a violet ember.
+    col += uNebula * 0.12 * (1.0 - lit);
+    // Warm sunrise crescent where the limb meets the light, echoing the hero eclipse.
+    col += uSolar * rim * smoothstep(-0.25, 0.6, dot(n, normalize(uLight))) * 0.55;
+    col += uSolar * pow(lit, 12.0) * 0.16;
+    col += mix(uNebula, uAtmosphere, 0.5) * rim * 0.85;
     gl_FragColor = vec4(col, 1.0);
   }
 `;
@@ -175,9 +181,9 @@ const GLOW_FRAG = /* glsl */ `
   varying vec2 vUv;
   void main() {
     float d = length(vUv - 0.5) * 2.0;
-    float halo = exp(-max(d - uEdge, 0.0) * 5.0) * smoothstep(1.0, uEdge, d);
+    float halo = exp(-max(d - uEdge, 0.0) * 4.2) * smoothstep(1.0, uEdge, d);
     vec3 col = mix(uAtmosphere, uNebula, smoothstep(uEdge, 0.8, d));
-    gl_FragColor = vec4(col * halo * 0.42, 1.0);
+    gl_FragColor = vec4(col * halo * 0.62, 1.0);
   }
 `;
 
@@ -257,7 +263,7 @@ export function createJourneyScene(
   };
   let dpr = 1;
 
-  // Stars: a sparse shell far behind everything.
+  // Stars: a shell far behind everything, mostly faint with a few bright ones.
   const random = seeded(7);
   const starPositions: number[] = [];
   const starSizes: number[] = [];
@@ -268,8 +274,9 @@ export function createJourneyScene(
     const radius = 40 + random() * 30;
     const s = Math.sqrt(1 - u * u);
     starPositions.push(radius * s * Math.cos(phi), radius * u, radius * s * Math.sin(phi));
-    starSizes.push(0.8 + random() * random() * 1.6);
-    starAlphas.push(0.12 + random() * 0.38);
+    const bright = random() < BRIGHT_STAR_SHARE;
+    starSizes.push(bright ? 2.2 + random() * 1.4 : 0.8 + random() * random() * 1.6);
+    starAlphas.push(bright ? 0.65 + random() * 0.3 : 0.15 + random() * 0.4);
   }
   const starGeometry = track(new BufferGeometry());
   starGeometry.setAttribute('position', new Float32BufferAttribute(starPositions, 3));
@@ -351,7 +358,7 @@ export function createJourneyScene(
     palette.atmosphere,
     0.34,
   );
-  addRing(loopGeometry(() => R_STATION), palette.solar, 0.62);
+  addRing(loopGeometry(() => R_STATION), palette.solar, 1);
 
   const outerA = new Group();
   outerA.rotation.set(0.1, 0, 0.16);
