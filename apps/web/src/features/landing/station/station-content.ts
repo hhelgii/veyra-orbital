@@ -107,13 +107,6 @@ export const STATION_MODULES: readonly StationModule[] = [
   },
 ];
 
-/** The private module of each tier (used by the tier filter). */
-export const TIER_MODULE: Record<CabinTier, ModuleId> = {
-  ORBITAL: 'cabins',
-  HORIZON: 'suites',
-  ZENITH: 'zenith',
-};
-
 export interface DayAboardEntry {
   time: string;
   title: string;

@@ -1,53 +1,9 @@
-import { CABIN_TIERS, CABIN_TIER_CATALOG, type CabinTier } from '@veyra/shared';
-import { useId, useRef, useState, type KeyboardEvent } from 'react';
+import { CABIN_TIER_CATALOG } from '@veyra/shared';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { cx } from '@/lib/cx';
-import { STATION_MODULES, TIER_MODULE, type ModuleId, type StationModule } from './station-content';
+import { STATION_MODULES, type ModuleId, type StationModule } from './station-content';
 import { StationDiagram } from './StationDiagram';
-
-type TierFilter = CabinTier | 'ALL';
-
-const TIER_OPTIONS: ReadonlyArray<{ value: TierFilter; label: string }> = [
-  { value: 'ALL', label: 'All modules' },
-  ...CABIN_TIERS.map((tier) => ({ value: tier, label: CABIN_TIER_CATALOG[tier].name })),
-];
-
-function TierFilterControl({ value, onChange }: { value: TierFilter; onChange: (next: TierFilter) => void }) {
-  const name = useId();
-  return (
-    <fieldset>
-      <legend className="font-mono text-micro tracking-eyebrow text-titanium uppercase">Where you would stay</legend>
-      {/* Native radios: arrow-key navigation and form semantics for free. */}
-      <div className="mt-3 flex flex-wrap gap-2">
-        {TIER_OPTIONS.map((option) => {
-          const checked = option.value === value;
-          return (
-            <label
-              key={option.value}
-              className={cx(
-                'inline-flex min-h-11 cursor-pointer items-center rounded-pill border px-4 text-small',
-                'transition-[background-color,border-color,color] duration-(--duration-interaction) ease-standard',
-                'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-solar',
-                checked
-                  ? 'border-solar bg-solar-soft text-ivory'
-                  : 'border-line-strong text-titanium hover:border-ivory/40 hover:text-ivory',
-              )}
-            >
-              <input
-                type="radio"
-                name={name}
-                value={option.value}
-                checked={checked}
-                onChange={() => onChange(option.value)}
-                className="sr-only"
-              />
-              {option.label}
-            </label>
-          );
-        })}
-      </div>
-    </fieldset>
-  );
-}
 
 function ModulePanel({ module }: { module: StationModule }) {
   const tier = module.tier ? CABIN_TIER_CATALOG[module.tier] : null;
@@ -60,7 +16,7 @@ function ModulePanel({ module }: { module: StationModule }) {
       <h3 className="mt-5 font-display text-display-md text-balance text-ivory">{module.name}</h3>
       <p className="mt-5 max-w-[48ch] text-body-lg text-pretty text-titanium">{module.body}</p>
 
-      <dl className="mt-8 grid grid-cols-2 gap-x-6 font-mono text-small sm:grid-cols-4">
+      <dl className="mt-8 grid grid-cols-2 gap-x-6 font-mono text-small sm:grid-cols-4 lg:grid-cols-2">
         {module.specs.map(([label, value]) => (
           <div key={label} className="border-t border-line pt-3 pb-4">
             <dt className="text-micro tracking-eyebrow text-titanium uppercase">{label}</dt>
@@ -92,26 +48,39 @@ function ModulePanel({ module }: { module: StationModule }) {
 }
 
 /**
- * The interactive centrepiece. Modules are WAI-ARIA tabs (arrow keys,
- * Home/End, automatic activation); the diagram mirrors the selection and
- * accepts pointer clicks; the tier filter jumps to and highlights that
- * tier's private module.
+ * The interactive centrepiece. One `activeModuleId` drives everything: the
+ * module guide (WAI-ARIA tabs: arrow keys, Home/End, automatic activation),
+ * the diagram (pointer clicks) and the details panel, so exactly one module is
+ * ever highlighted. Hover is a separate, purely visual preview shared by the
+ * guide and the diagram.
  */
 export function StationExplorer({ className }: { className?: string }) {
-  const [selectedId, setSelectedId] = useState<ModuleId>('deck');
-  const [tierFilter, setTierFilter] = useState<TierFilter>('ALL');
+  const [activeModuleId, setActiveModuleId] = useState<ModuleId>('deck');
+  const [hoveredModuleId, setHoveredModuleId] = useState<ModuleId | null>(null);
+  const reducedMotion = useReducedMotion();
+  const stripRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const baseId = useId();
   const panelId = `${baseId}-panel`;
   const tabId = (id: ModuleId) => `${baseId}-tab-${id}`;
 
-  const selected = STATION_MODULES.find((module) => module.id === selectedId) ?? STATION_MODULES[0];
-  const tierModuleId = tierFilter === 'ALL' ? null : TIER_MODULE[tierFilter];
+  const activeIndex = STATION_MODULES.findIndex((module) => module.id === activeModuleId);
+  const active = STATION_MODULES[activeIndex];
 
-  function changeTier(next: TierFilter) {
-    setTierFilter(next);
-    if (next !== 'ALL') setSelectedId(TIER_MODULE[next]);
-  }
+  // On narrow screens the guide is a horizontal strip: bring the active item
+  // into view by moving the strip only (scrollIntoView could also scroll the
+  // page vertically when the selection came from the diagram).
+  useEffect(() => {
+    const strip = stripRef.current;
+    const tab = tabRefs.current[activeIndex];
+    if (!strip || !tab || strip.scrollWidth <= strip.clientWidth) return;
+    const margin = 48; // clear of the strip's edge fade
+    const start = tab.offsetLeft - margin;
+    const end = tab.offsetLeft + tab.offsetWidth + margin - strip.clientWidth;
+    const left = strip.scrollLeft > start ? start : strip.scrollLeft < end ? end : null;
+    if (left === null) return;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reducedMotion ? 'auto' : 'smooth' });
+  }, [activeIndex, reducedMotion]);
 
   function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     const last = STATION_MODULES.length - 1;
@@ -125,69 +94,82 @@ export function StationExplorer({ className }: { className?: string }) {
     event.preventDefault();
     const module = STATION_MODULES[next];
     if (!module) return;
-    setSelectedId(module.id);
+    setActiveModuleId(module.id);
     tabRefs.current[next]?.focus();
   }
 
-  if (!selected) return null;
+  if (!active) return null;
 
   return (
     <div className={className}>
-      <TierFilterControl value={tierFilter} onChange={changeTier} />
-
-      <div className="mt-10 border-y border-line py-8 lg:py-12">
-        <StationDiagram selectedId={selectedId} tierModuleId={tierModuleId} onSelect={setSelectedId} />
+      {/* Module guide: a scrollable strip on small screens, a 7-column index on desktop. */}
+      <div
+        ref={stripRef}
+        role="tablist"
+        aria-label="Station modules"
+        className={cx(
+          'relative -mx-gutter flex gap-1 overflow-x-auto px-gutter pr-12 pb-2',
+          '[mask-image:linear-gradient(to_right,black_calc(100%-3rem),transparent)]',
+          'lg:mx-0 lg:grid lg:grid-cols-7 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0 lg:[mask-image:none]',
+        )}
+      >
+        {STATION_MODULES.map((module, index) => {
+          const isActive = module.id === activeModuleId;
+          const isHovered = !isActive && module.id === hoveredModuleId;
+          return (
+            <button
+              key={module.id}
+              ref={(element) => {
+                tabRefs.current[index] = element;
+              }}
+              id={tabId(module.id)}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              aria-controls={panelId}
+              tabIndex={isActive ? 0 : -1}
+              onClick={() => setActiveModuleId(module.id)}
+              onKeyDown={(event) => handleTabKeyDown(event, index)}
+              onPointerEnter={() => setHoveredModuleId(module.id)}
+              onPointerLeave={() => setHoveredModuleId(null)}
+              className={cx(
+                'flex min-h-11 shrink-0 items-center gap-3 border-t-2 px-3 pt-2 text-left text-small whitespace-nowrap',
+                'lg:flex-col lg:items-start lg:gap-1 lg:px-0 lg:pt-4 lg:whitespace-normal',
+                'transition-[border-color,color] duration-(--duration-interaction) ease-standard',
+                isActive ? 'border-solar text-ivory'
+                : isHovered ? 'border-line-strong text-ivory'
+                : 'border-line text-titanium',
+              )}
+            >
+              <span className={cx('font-mono text-micro tabular-nums', isActive ? 'text-solar' : 'text-titanium')}>
+                {module.index}
+              </span>
+              {module.name}
+            </button>
+          );
+        })}
       </div>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-12">
-        {/* Tabs: a scrollable row on small screens, a vertical list on desktop. */}
-        <div
-          role="tablist"
-          aria-label="Station modules"
-          className="-mx-gutter flex gap-1 overflow-x-auto px-gutter pb-2 lg:col-span-4 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0"
-        >
-          {STATION_MODULES.map((module, index) => {
-            const isSelected = module.id === selectedId;
-            return (
-              <button
-                key={module.id}
-                ref={(element) => {
-                  tabRefs.current[index] = element;
-                }}
-                id={tabId(module.id)}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                aria-controls={panelId}
-                tabIndex={isSelected ? 0 : -1}
-                onClick={() => setSelectedId(module.id)}
-                onKeyDown={(event) => handleTabKeyDown(event, index)}
-                className={cx(
-                  'flex min-h-11 shrink-0 items-center gap-3 border-b px-3 text-left text-small whitespace-nowrap lg:border-b-0 lg:border-l lg:px-4 lg:py-2',
-                  'transition-[border-color,color] duration-(--duration-interaction) ease-standard',
-                  isSelected
-                    ? 'border-solar text-ivory'
-                    : 'border-line text-titanium hover:border-line-strong hover:text-ivory',
-                )}
-              >
-                <span className={cx('font-mono text-micro tabular-nums', isSelected ? 'text-solar' : 'text-titanium')}>
-                  {module.index}
-                </span>
-                {module.name}
-              </button>
-            );
-          })}
+      <div className="mt-10 grid gap-10 lg:mt-14 lg:grid-cols-12 lg:items-start lg:gap-12">
+        <div className="lg:col-span-7">
+          <StationDiagram
+            activeModuleId={activeModuleId}
+            hoveredModuleId={hoveredModuleId}
+            onSelect={setActiveModuleId}
+            onHover={setHoveredModuleId}
+          />
         </div>
 
         <div
-          key={selected.id}
+          key={active.id}
           id={panelId}
           role="tabpanel"
-          aria-labelledby={tabId(selected.id)}
+          aria-labelledby={tabId(active.id)}
           tabIndex={0}
-          className="motion-safe:animate-rise motion-safe:[animation-duration:var(--duration-ui)] lg:col-span-8"
+          // Tallest module at each width, so switching never shifts the page below.
+          className="min-h-[29rem] motion-safe:animate-rise motion-safe:[animation-duration:var(--duration-ui)] sm:min-h-[21rem] lg:col-span-5 lg:min-h-[29rem]"
         >
-          <ModulePanel module={selected} />
+          <ModulePanel module={active} />
         </div>
       </div>
     </div>

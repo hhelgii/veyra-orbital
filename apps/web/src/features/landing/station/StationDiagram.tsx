@@ -4,7 +4,7 @@ import { STATION_MODULES, type ModuleId } from './station-content';
 
 /*
  * Side cross-section of the station (960×420). Zenith (space) is up, Earth is
- * down. Purely visual: it is aria-hidden, and the module tabs next to it are
+ * down. Purely visual: it is aria-hidden, and the module guide above it is
  * the accessible control. Pointer users can also click modules here.
  */
 
@@ -79,14 +79,15 @@ function SolarArray({ x }: { x: number }) {
 }
 
 export interface StationDiagramProps {
-  selectedId: ModuleId;
-  /** Module emphasised by the tier filter, if any. */
-  tierModuleId: ModuleId | null;
+  activeModuleId: ModuleId;
+  /** Module under the pointer, here or in the module guide: a preview only. */
+  hoveredModuleId: ModuleId | null;
   onSelect: (id: ModuleId) => void;
+  onHover: (id: ModuleId | null) => void;
   className?: string;
 }
 
-export function StationDiagram({ selectedId, tierModuleId, onSelect, className }: StationDiagramProps) {
+export function StationDiagram({ activeModuleId, hoveredModuleId, onSelect, onHover, className }: StationDiagramProps) {
   return (
     <svg viewBox="0 0 960 420" aria-hidden="true" fill="none" className={cx('w-full', className)}>
       {/* Earth's limb below the station */}
@@ -103,19 +104,18 @@ export function StationDiagram({ selectedId, tierModuleId, onSelect, className }
 
       {STATION_MODULES.map((module) => {
         const shape = SHAPES[module.id];
-        const selected = module.id === selectedId;
-        const tierMatch = module.id === tierModuleId;
-        const dimmed = tierModuleId !== null && !tierMatch && !selected;
+        // Exactly one module is active (gold); hover only previews (ivory).
+        const active = module.id === activeModuleId;
+        const hovered = !active && module.id === hoveredModuleId;
         const { x, y, w, h, r } = shape.rect;
 
         return (
           <g
             key={module.id}
             onClick={() => onSelect(module.id)}
-            className={cx(
-              'group/module cursor-pointer transition-opacity duration-(--duration-ui) ease-standard',
-              dimmed && 'opacity-40',
-            )}
+            onPointerEnter={() => onHover(module.id)}
+            onPointerLeave={() => onHover(null)}
+            className="cursor-pointer"
           >
             <rect
               x={x}
@@ -123,14 +123,10 @@ export function StationDiagram({ selectedId, tierModuleId, onSelect, className }
               width={w}
               height={h}
               rx={r}
-              strokeWidth={selected ? 2 : 1.25}
+              strokeWidth={active ? 2 : 1.25}
               className={cx(
                 'transition-[fill,stroke] duration-(--duration-ui) ease-standard',
-                selected
-                  ? 'fill-solar-soft stroke-solar'
-                  : tierMatch
-                    ? 'fill-solar-soft stroke-solar/70'
-                    : 'fill-hull stroke-line-strong group-hover/module:stroke-ivory/60',
+                active ? 'fill-solar-soft stroke-solar' : hovered ? 'fill-ivory/5 stroke-ivory/60' : 'fill-hull stroke-line-strong',
               )}
             />
             <g strokeWidth={1}>{shape.details}</g>
@@ -139,8 +135,8 @@ export function StationDiagram({ selectedId, tierModuleId, onSelect, className }
               y={shape.label.y}
               fontSize={13}
               className={cx(
-                'hidden font-mono sm:block',
-                selected || tierMatch ? 'fill-solar' : 'fill-titanium',
+                'hidden font-mono transition-[fill] duration-(--duration-ui) ease-standard sm:block',
+                active ? 'fill-solar' : hovered ? 'fill-ivory' : 'fill-titanium',
               )}
             >
               {module.index}

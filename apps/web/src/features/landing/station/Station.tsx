@@ -11,7 +11,7 @@ export function Station() {
           id="station-title"
           eyebrow="The station"
           title="A residence in low Earth orbit."
-          lede="Seven modules, one quiet house above the weather. Explore the station, or choose a tier to see where you would stay."
+          lede="Seven modules, one quiet house above the weather. Select a module to look inside."
         />
         <StationExplorer className="mt-16 lg:mt-20" />
         <DayAboard className="mt-section" />
