@@ -68,7 +68,7 @@ function fontPreload(fileNames: string[]): Plugin {
 /** Landing entry budget, gzip bytes. ~82 kB today; react-dom alone is ~60 kB. */
 const ENTRY_GZIP_BUDGET = 100_000;
 /** Packages that must stay in their lazy chunks, never in the landing entry. */
-const LAZY_ONLY_PACKAGES = ['zod', 'motion', 'framer-motion'];
+const LAZY_ONLY_PACKAGES = ['zod', 'motion', 'framer-motion', 'three'];
 
 /**
  * Fails the build if the entry chunk outgrows its budget or pulls in a

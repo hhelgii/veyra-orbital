@@ -5,6 +5,11 @@ export interface DeferredMountOptions {
   rootMargin?: string;
   /** Upper bound for waiting on an idle main thread after `load`, in ms. */
   idleTimeout?: number;
+  /**
+   * false: mount only when `ref` nears the viewport (no idle or hash trigger),
+   * for heavy work that does not affect layout, such as a WebGL scene.
+   */
+  whenIdle?: boolean;
 }
 
 /**
@@ -12,13 +17,16 @@ export interface DeferredMountOptions {
  * the viewport, or when the page has finished loading and the main thread is
  * idle, whichever happens first. Keeps heavy chunks off the critical path
  * without making a fast scroller wait. Mounts at once when the URL has a hash,
- * so the page layout is final before the browser scrolls to the anchor.
+ * so the page layout is final before the browser scrolls to the anchor
+ * (unless `whenIdle` is false).
  */
 export function useDeferredMount(
   ref: RefObject<Element | null>,
-  { rootMargin = '25% 0px', idleTimeout = 2000 }: DeferredMountOptions = {},
+  { rootMargin = '25% 0px', idleTimeout = 2000, whenIdle = true }: DeferredMountOptions = {},
 ): boolean {
-  const [ready, setReady] = useState(() => typeof window !== 'undefined' && window.location.hash.length > 1);
+  const [ready, setReady] = useState(
+    () => whenIdle && typeof window !== 'undefined' && window.location.hash.length > 1,
+  );
 
   useEffect(() => {
     if (ready) return;
@@ -46,8 +54,10 @@ export function useDeferredMount(
         timerId = setTimeout(mount, idleTimeout);
       }
     };
-    if (document.readyState === 'complete') scheduleIdle();
-    else window.addEventListener('load', scheduleIdle, { once: true });
+    if (whenIdle) {
+      if (document.readyState === 'complete') scheduleIdle();
+      else window.addEventListener('load', scheduleIdle, { once: true });
+    }
 
     return () => {
       done = true;
@@ -56,7 +66,7 @@ export function useDeferredMount(
       if (idleId !== undefined) window.cancelIdleCallback(idleId);
       if (timerId !== undefined) clearTimeout(timerId);
     };
-  }, [ready, ref, rootMargin, idleTimeout]);
+  }, [ready, ref, rootMargin, idleTimeout, whenIdle]);
 
   return ready;
 }

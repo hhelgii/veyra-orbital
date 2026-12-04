@@ -1,10 +1,14 @@
 import { m, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'motion/react';
-import { useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import { Container } from '@/components/Container';
+import { useDeferredMount } from '@/hooks/use-deferred-mount';
 import { cx } from '@/lib/cx';
 import { JOURNEY_CHAPTERS, type JourneyChapter } from './journey-content';
 import { JourneyTelemetry } from './JourneyTelemetry';
 import { MissionDiagram } from './MissionDiagram';
+
+// Three.js lives only in this chunk, requested once the pinned sequence mounts.
+const JourneyScene = lazy(() => import('./scene/JourneyScene'));
 
 /** Cross-fade half-width around each chapter boundary, in progress units. */
 const FADE = 0.035;
@@ -62,6 +66,10 @@ export function JourneyPinned() {
   const trackRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: trackRef, offset: ['start start', 'end end'] });
   const [active, setActive] = useState(0);
+  const [webgl, setWebgl] = useState(true);
+  // Three.js (~135 kB gzip) loads only as the stage nears the viewport, never on idle.
+  const stageRef = useRef<HTMLDivElement>(null);
+  const sceneNear = useDeferredMount(stageRef, { rootMargin: '0px 0px 10% 0px', whenIdle: false });
 
   useMotionValueEvent(scrollYProgress, 'change', (value) => {
     setActive(Math.min(JOURNEY_CHAPTERS.length - 1, Math.floor(value * JOURNEY_CHAPTERS.length)));
@@ -79,16 +87,24 @@ export function JourneyPinned() {
 
   return (
     <div ref={trackRef} className="relative h-[400svh]">
-      <div className="sticky top-0 flex h-svh items-center overflow-hidden pt-20">
-        {/* The diagram is sized to the viewport, not the grid: the globe spans
-            ~41% of the page width (capped by height), centred at 68vw so it
-            sits near the right edge while its orbit reaches just under the copy.
-            Below 1280px the copy column is narrower, so the globe shrinks and
-            moves further right. */}
-        <MissionDiagram
-          progress={scrollYProgress}
-          className="pointer-events-none absolute top-[calc(50%+2.5rem)] left-[70vw] aspect-[3/2] w-[min(60vw,126.9svh)] xl:left-[68vw] xl:w-[min(70.3vw,126.9svh)] -translate-x-1/2 -translate-y-[46.9%]"
-        />
+      <div ref={stageRef} className="sticky top-0 flex h-svh items-center overflow-hidden pt-20">
+        {webgl ? (
+          // 3D scene across the stage, centred right of the copy; its outer
+          // rings reach just under the text, which sits above it (z-10).
+          <div className="pointer-events-none absolute inset-x-0 top-20 bottom-0">
+            {sceneNear && (
+              <Suspense fallback={null}>
+                <JourneyScene progress={scrollYProgress} framing="wide" onUnavailable={() => setWebgl(false)} />
+              </Suspense>
+            )}
+          </div>
+        ) : (
+          // No WebGL: the SVG diagram, sized to the viewport and placed right.
+          <MissionDiagram
+            progress={scrollYProgress}
+            className="pointer-events-none absolute top-[calc(50%+2.5rem)] left-[70vw] aspect-[3/2] w-[min(60vw,126.9svh)] -translate-x-1/2 -translate-y-[46.9%] xl:left-[68vw] xl:w-[min(70.3vw,126.9svh)]"
+          />
+        )}
 
         <Container className="relative z-10 grid grid-cols-12 items-center gap-12">
           <div className="col-span-5 flex flex-col gap-14">
