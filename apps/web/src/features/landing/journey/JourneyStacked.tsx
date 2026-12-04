@@ -46,7 +46,7 @@ function StackedChapter({ chapter, motionEnabled }: { chapter: JourneyChapter; m
       className="border-t border-line py-14 md:grid md:grid-cols-12 md:items-center md:gap-10 md:py-20"
     >
       <div className="md:col-span-5">
-        <MissionDiagram progress={progress} className="mx-auto aspect-[8/5] w-full max-w-sm" />
+        <MissionDiagram progress={progress} className="mx-auto aspect-[3/2] w-full max-w-lg" />
       </div>
       <div className="mt-10 md:col-span-7 md:mt-0">
         <Reveal motionEnabled={motionEnabled}>

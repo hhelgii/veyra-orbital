@@ -80,7 +80,17 @@ export function JourneyPinned() {
   return (
     <div ref={trackRef} className="relative h-[400svh]">
       <div className="sticky top-0 flex h-svh items-center overflow-hidden pt-20">
-        <Container className="grid grid-cols-12 items-center gap-12">
+        {/* The diagram is sized to the viewport, not the grid: the globe spans
+            ~41% of the page width (capped by height), centred at 68vw so it
+            sits near the right edge while its orbit reaches just under the copy.
+            Below 1280px the copy column is narrower, so the globe shrinks and
+            moves further right. */}
+        <MissionDiagram
+          progress={scrollYProgress}
+          className="pointer-events-none absolute top-[calc(50%+2.5rem)] left-[70vw] aspect-[3/2] w-[min(60vw,126.9svh)] xl:left-[68vw] xl:w-[min(70.3vw,126.9svh)] -translate-x-1/2 -translate-y-[46.9%]"
+        />
+
+        <Container className="relative z-10 grid grid-cols-12 items-center gap-12">
           <div className="col-span-5 flex flex-col gap-14">
             <nav aria-label="Mission chapters">
               <ol className="flex gap-6">
@@ -120,11 +130,8 @@ export function JourneyPinned() {
                 />
               ))}
             </div>
-          </div>
 
-          <div className="col-span-7 flex flex-col items-center gap-8">
-            <MissionDiagram progress={scrollYProgress} className="aspect-[8/5] w-full max-w-[min(40rem,92svh)]" />
-            <JourneyTelemetry progress={scrollYProgress} className="w-full max-w-xl" />
+            <JourneyTelemetry progress={scrollYProgress} className="w-full max-w-lg lg:grid-cols-2 xl:grid-cols-4" />
           </div>
         </Container>
       </div>
