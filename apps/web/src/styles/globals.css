@@ -134,6 +134,28 @@
      reduced-motion rules below; `both` keeps the final frame. */
   --animate-rise: rise var(--duration-reveal) var(--ease-out-quint) both;
   --animate-horizon: horizon var(--duration-cinematic) var(--ease-cinematic) both;
+  /* Station diagram: a slow pass of daylight across the hulls (one "orbit"),
+     and a leader line drawing itself (paths with pathLength="1"). */
+  --animate-daylight: daylight 90s linear infinite;
+  --animate-draw: draw var(--duration-reveal) var(--ease-out-quint) both;
+
+  @keyframes daylight {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(1440px);
+    }
+  }
+
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
 
   @keyframes rise {
     from {
